@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex Rivera — Full-Stack Software Engineer</title>
+  <meta name="description" content="Portfolio and CV of Alex Rivera, a Full-Stack Software Engineer specializing in distributed systems, developer tooling, and high-craft web interfaces." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F7F5F0;
+      --bg-surface: #FFFFFF;
+      --bg-recessed: #EFECE4;
+      --ink-primary: #141413;
+      --ink-secondary: #57554E;
+      --ink-muted: #6E6B62;
+      --border-hairline: #E2DFD7;
+      --border-strong: #CCC8BC;
+      --accent: #D94E28;
+      --accent-hover: #BF3F1C;
+      --accent-soft: rgba(217, 78, 40, 0.08);
+      --status-green: #2D6A4F;
+      --status-green-soft: rgba(45, 106, 79, 0.1);
+
+      /* Instrument / Calculator Palette */
+      --calc-chassis: #1C1B19;
+      --calc-bezel: #252421;
+      --calc-screen-bg: #121210;
+      --calc-key-bg: #2C2A27;
+      --calc-key-hover: #363430;
+      --calc-key-op: #34312C;
+      --calc-key-sci: #23221F;
+      --calc-key-border: #3D3B36;
+      --calc-ink: #F5F2EB;
+      --calc-ink-dim: #A6A298;
+
+      --font-serif: 'Instrument Serif', Georgia, Cambria, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --max-w: 1180px;
+      --header-h: 68px;
+      --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-smooth: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 24px);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 19, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 19, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: clamp(20px, 4vw, 40px);
+    }
+
+    /* ===========================
+       HEADER & NAVIGATION
+    =========================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background: rgba(247, 245, 240, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 2px;
+      border: 1.5px solid var(--bg-canvas);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      color: var(--ink-primary);
+      background-color: var(--bg-recessed);
+    }
+
+    .nav-link.is-active {
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      border: 1px solid var(--ink-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-primary);
+      background: var(--bg-recessed);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 13px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: var(--header-h) 0 0 0;
+      background: rgba(247, 245, 240, 0.98);
+      backdrop-filter: blur(12px);
+      z-index: 99;
+      padding: 24px;
+      border-top: 1px solid var(--border-hairline);
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .mobile-drawer .nav-link {
+      font-size: 18px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      border-radius: 0;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links,
+      .header-actions .btn-desktop {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
+
+    /* ===========================
+       HERO SECTION
+    =========================== */
+    .hero {
+      padding-block: clamp(48px, 7vw, 88px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: clamp(32px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .availability-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--status-green-soft);
+      border: 1px solid rgba(45, 106, 79, 0.22);
+      color: var(--status-green);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      margin-bottom: 24px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-green);
+      position: relative;
+    }
+
+    .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1.5px solid var(--status-green);
+      opacity: 0.5;
+      animation: pulse-ring 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.9); opacity: 0.65; }
+      70%, 100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.85rem, 6vw, 4.75rem);
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-bottom: 18px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+
+    .hero-intro {
+      font-size: clamp(16px, 1.4vw, 18px);
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+      margin-bottom: 32px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hero-portrait-frame {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: 0 12px 32px -12px rgba(20, 20, 19, 0.08);
+    }
+
+    .hero-portrait-wrap {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-recessed);
+      aspect-ratio: 4 / 5;
+    }
+
+    .hero-portrait-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .hero-portrait-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 4px 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-portrait-frame {
+        max-width: 380px;
+      }
+    }
+
+    /* ===========================
+       SECTION CHROME
+    =========================== */
+    .section {
+      padding-block: clamp(56px, 7vw, 92px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      align-items: baseline;
+      margin-bottom: clamp(32px, 4vw, 48px);
+    }
+
+    .section-marker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-marker::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.8vw, 2.85rem);
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    @media (max-width: 768px) {
+      .section-header {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    /* ===========================
+       01 / ABOUT ME
+    =========================== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: clamp(28px, 4vw, 56px);
+      align-items: start;
+    }
+
+    .about-narrative {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      font-size: 16.5px;
+      color: var(--ink-secondary);
+      line-height: 1.72;
+    }
+
+    .about-narrative strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .interests-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .quick-facts-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .quick-facts-header {
+      padding: 14px 20px;
+      background: var(--bg-recessed);
+      border-bottom: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+    }
+
+    .fact-row {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 14px;
+    }
+
+    .fact-row:last-child {
+      border-bottom: none;
+    }
+
+    .fact-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .fact-value {
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    @media (max-width: 860px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===========================
+       02 / TECHNICAL SKILLS
+    =========================== */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .skill-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .skill-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .skill-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .skill-card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .skill-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .skill-card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .skill-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .skill-tag:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    @media (max-width: 768px) {
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===========================
+       03 / EDUCATION & ACHIEVEMENTS
+    =========================== */
+    .edu-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .edu-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .edu-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .edu-degree {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      line-height: 1.15;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .edu-school {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+    }
+
+    .edu-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .edu-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .edu-badge.is-highlight {
+      background: var(--accent-soft);
+      border-color: rgba(217, 78, 40, 0.25);
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    .edu-side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .cred-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+    }
+
+    .cred-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .cred-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-hairline);
+      font-size: 14.5px;
+    }
+
+    .cred-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .cred-name {
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .cred-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 860px) {
+      .edu-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===========================
+       04 / PROJECTS
+    =========================== */
+    .projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .project-card {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .project-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 14px 34px -16px rgba(20, 20, 19, 0.1);
+    }
+
+    .project-media {
+      background: var(--bg-recessed);
+      border-right: 1px solid var(--border-hairline);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .project-shot {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      transition: transform var(--transition-smooth);
+    }
+
+    .project-card:hover .project-shot {
+      transform: scale(1.015);
+    }
+
+    .project-body {
+      padding: clamp(24px, 3vw, 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .project-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .project-title {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      line-height: 1.1;
+      color: var(--ink-primary);
+      margin-bottom: 12px;
+    }
+
+    .project-desc {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+
+    .project-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    @media (max-width: 900px) {
+      .project-card {
+        grid-template-columns: 1fr;
+      }
+      .project-media {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+    }
+
+    /* ===========================
+       05 / INTERACTIVE CALCULATOR
+    =========================== */
+    .calc-workbench {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .calc-chassis {
+      background: var(--calc-chassis);
+      color: var(--calc-ink);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      border: 1px solid #2F2D29;
+      box-shadow: 0 20px 44px -18px rgba(20, 20, 19, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .calc-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .calc-model-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--calc-ink-dim);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calc-model-badge span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .calc-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-toggle {
+      display: inline-flex;
+      background: var(--calc-screen-bg);
+      border: 1px solid var(--calc-key-border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .seg-btn {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+      color: var(--calc-ink-dim);
+      transition: all var(--transition-fast);
+    }
+
+    .seg-btn.is-active {
+      background: var(--calc-key-op);
+      color: var(--calc-ink);
+    }
+
+    .angle-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--calc-bezel);
+      border: 1px solid var(--calc-key-border);
+      color: var(--accent);
+    }
+
+    .angle-btn:hover {
+      background: var(--calc-key-hover);
+    }
+
+    .calc-screen {
+      background: var(--calc-screen-bg);
+      border: 1px solid var(--calc-key-border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .calc-expression {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--calc-ink-dim);
+      min-height: 20px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calc-readout-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .calc-copy-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 4px;
+      background: var(--calc-bezel);
+      border: 1px solid var(--calc-key-border);
+      color: var(--calc-ink-dim);
+      flex-shrink: 0;
+      transition: all var(--transition-fast);
+    }
+
+    .calc-copy-btn:hover {
+      color: var(--calc-ink);
+      border-color: var(--calc-ink-dim);
+    }
+
+    .calc-copy-btn.is-copied {
+      color: #6EE7B7;
+      border-color: #2D6A4F;
+    }
+
+    .calc-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.9rem, 3.5vw, 2.65rem);
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--calc-ink);
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .calc-sci-grid {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .calc-sci-grid.is-visible {
+      display: grid;
+    }
+
+    .calc-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-key {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 500;
+      height: 50px;
+      border-radius: var(--radius-sm);
+      background: var(--calc-key-bg);
+      color: var(--calc-ink);
+      border: 1px solid var(--calc-key-border);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      display: grid;
+      place-items: center;
+      user-select: none;
+      transition: transform 80ms ease, background-color 120ms ease, box-shadow 80ms ease;
+    }
+
+    .calc-key:hover {
+      background: var(--calc-key-hover);
+    }
+
+    .calc-key:active,
+    .calc-key.is-pressed {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.35);
+      background: #44413B;
+    }
+
+    .calc-key.is-op {
+      background: var(--calc-key-op);
+      color: #F4A261;
+    }
+
+    .calc-key.is-fn {
+      background: var(--calc-key-sci);
+      color: var(--calc-ink-dim);
+      font-size: 13.5px;
+      height: 42px;
+    }
+
+    .calc-key.is-fn:hover {
+      color: var(--calc-ink);
+    }
+
+    .calc-key.is-clear {
+      color: #F87171;
+    }
+
+    .calc-key.is-equals {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .calc-key.is-equals:hover {
+      background: var(--accent-hover);
+    }
+
+    .calc-kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--calc-ink-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    /* History Tape */
+    .calc-tape-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 420px;
+      max-height: 540px;
+    }
+
+    .tape-header {
+      padding: 16px 20px;
+      background: var(--bg-recessed);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tape-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+
+    .tape-clear-btn {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      padding: 4px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      transition: all var(--transition-fast);
+    }
+
+    .tape-clear-btn:hover:not(:disabled) {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tape-clear-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tape-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tape-empty {
+      margin: auto;
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .tape-empty code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      margin-top: 8px;
+      color: var(--ink-secondary);
+    }
+
+    .tape-item {
+      width: 100%;
+      text-align: right;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      transition: all var(--transition-fast);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tape-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tape-item-expr {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .tape-item-res {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .tape-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--bg-canvas);
+    }
+
+    @media (max-width: 920px) {
+      .calc-workbench {
+        grid-template-columns: 1fr;
+      }
+      .calc-tape-card {
+        min-height: 260px;
+        max-height: 320px;
+      }
+    }
+
+    /* ===========================
+       06 / CONTACT & FOOTER
+    =========================== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: clamp(28px, 4vw, 56px);
+      align-items: start;
+    }
+
+    .contact-info-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .contact-lead {
+      font-size: 16.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .email-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .email-address {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .social-links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .social-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 500;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .social-card:hover {
+      border-color: var(--ink-primary);
+      transform: translateY(-1px);
+    }
+
+    .social-card span {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .contact-form-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: clamp(22px, 3vw, 32px);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .form-control {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .form-control[aria-invalid="true"] {
+      border-color: #DC2626;
+    }
+
+    textarea.form-control {
+      min-height: 128px;
+      resize: vertical;
+    }
+
+    .form-error {
+      font-size: 12.5px;
+      color: #B91C1C;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    .form-success-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--status-green-soft);
+      border: 1px solid rgba(45, 106, 79, 0.3);
+      color: var(--status-green);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .form-success-banner.is-visible {
+      display: block;
+    }
+
+    @media (max-width: 860px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 32px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .back-to-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-primary);
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      transition: border-color var(--transition-fast);
+    }
+
+    .back-to-top:hover {
+      border-color: var(--ink-primary);
+    }
+
+    /* ===========================
+       CASE STUDY MODAL
+    =========================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 19, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.is-open {
+      display: grid;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(20, 20, 19, 0.28);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      color: var(--ink-primary);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      color: var(--ink-secondary);
+    }
+
+    .modal-close:hover {
+      background: var(--bg-recessed);
+      color: var(--ink-primary);
+    }
+
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-shot {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .modal-section-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .modal-text {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* Subtle reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body id="top">
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Alex Rivera Home">
+        <span class="brand-mark" aria-hidden="true">DG</span>
+        <span>Dan Gallenero</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#skills" class="nav-link">Skills</a></li>
+          <li><a href="#education" class="nav-link">Education</a></li>
+          <li><a href="#projects" class="nav-link">Projects</a></li>
+          <li><a href="#interactive" class="nav-link">Interactive</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#contact" class="btn btn-primary btn-sm btn-desktop">Contact Me</a>
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <a href="#about" class="nav-link mobile-nav-item">01 / About</a>
+    <a href="#skills" class="nav-link mobile-nav-item">02 / Skills</a>
+    <a href="#education" class="nav-link mobile-nav-item">03 / Education</a>
+    <a href="#projects" class="nav-link mobile-nav-item">04 / Projects</a>
+    <a href="#interactive" class="nav-link mobile-nav-item">05 / Interactive</a>
+    <a href="#contact" class="nav-link mobile-nav-item">06 / Contact</a>
+    <a href="#contact" class="btn btn-primary" style="margin-top: 16px;">Contact Me</a>
+  </div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" aria-label="Introduction">
+      <div class="container hero-grid">
+        <div>
+          <div class="availability-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            Open to Software Engineering Roles
+          </div>
+          <p class="hero-subtitle">Full-Stack Software Engineer · San Francisco</p>
+          <h1 class="hero-title">
+            Alex Rivera — <em>engineering</em> reliable systems &amp; tactile interfaces.
+          </h1>
+          <p class="hero-intro">
+            I design and build resilient backend services in Go and Python paired with fast, accessible TypeScript web applications. Focused on observability, developer tooling, and software that feels crisp under the fingertips.
+          </p>
+          <div class="hero-ctas">
+            <a href="#projects" class="btn btn-primary">
+              View Projects
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+          </div>
+        </div>
+
+        <figure class="hero-portrait-frame">
+          <div class="hero-portrait-wrap">
+            <img
+              src="./assets/profile.png"
+              alt="Editorial studio portrait of Alex Rivera, Full-Stack Software Engineer"
+              width="480"
+              height="600"
+            />
+          </div>
+          <figcaption class="hero-portrait-caption">
+            <span>ALEX RIVERA</span>
+            <span>37.7749° N · PST</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 01 / About Me -->
+    <section id="about" class="section reveal">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-marker">01 / About Me</span>
+          <h2 class="section-title">Bridging systems reliability with editorial frontend craft.</h2>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-narrative">
+            <p>
+              I'm a UC Davis Computer Science graduate passionate about building software where <strong>clean architecture</strong> meets <strong>thoughtful interaction design</strong>. Over the past few years, I've worked across the full stack—from high-throughput telemetry pipelines and PostgreSQL data models to keyboard-first React interfaces.
+            </p>
+            <p>
+              My goal is to join an engineering team tackling complex infrastructure, fintech, or developer-tooling challenges where precision, observability, and user experience are treated as first-class citizens.
+            </p>
+            <div>
+              <p style="font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin-bottom: 8px;">Interests &amp; Focus Areas</p>
+              <div class="interests-row">
+                <span class="mono-tag">Distributed Systems</span>
+                <span class="mono-tag">Developer Tooling</span>
+                <span class="mono-tag">Open-Source</span>
+                <span class="mono-tag">Mechanical Keyboards</span>
+                <span class="mono-tag">Trail Running</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="quick-facts-card" aria-label="Quick Facts">
+            <div class="quick-facts-header">Quick Facts · Profile Metadata</div>
+            <div class="fact-row">
+              <span class="fact-label">Location</span>
+              <span class="fact-value">San Francisco, CA (Hybrid / Remote)</span>
+            </div>
+            <div class="fact-row">
+              <span class="fact-label">Experience</span>
+              <span class="fact-value">2+ Years Full-Stack &amp; Internships</span>
+            </div>
+            <div class="fact-row">
+              <span class="fact-label">Focus</span>
+              <span class="fact-value">TypeScript, Go, Distributed Web Apps</span>
+            </div>
+            <div class="fact-row">
+              <span class="fact-label">Languages</span>
+              <span class="fact-value">English (Native), Spanish (Fluent)</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / Technical Skills -->
+    <section id="skills" class="section reveal">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-marker">02 / Technical Skills</span>
+          <h2 class="section-title">Core stack across languages, frameworks, and cloud infrastructure.</h2>
+        </div>
+
+        <div class="skills-grid">
+          <article class="skill-card">
+            <div class="skill-card-head">
+              <div class="skill-card-title-wrap">
+                <div class="skill-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                </div>
+                <h3 class="skill-card-title">Programming Languages</h3>
+              </div>
+              <span class="skill-count">05</span>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">TypeScript</span>
+              <span class="skill-tag">Python</span>
+              <span class="skill-tag">Go</span>
+              <span class="skill-tag">SQL</span>
+              <span class="skill-tag">HTML5 / CSS3</span>
+            </div>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-card-head">
+              <div class="skill-card-title-wrap">
+                <div class="skill-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                    <line x1="9" y1="21" x2="9" y2="9"></line>
+                  </svg>
+                </div>
+                <h3 class="skill-card-title">Frameworks &amp; Libraries</h3>
+              </div>
+              <span class="skill-count">05</span>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">React</span>
+              <span class="skill-tag">Next.js</span>
+              <span class="skill-tag">Node.js</span>
+              <span class="skill-tag">FastAPI</span>
+              <span class="skill-tag">Tailwind CSS</span>
+            </div>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-card-head">
+              <div class="skill-card-title-wrap">
+                <div class="skill-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                  </svg>
+                </div>
+                <h3 class="skill-card-title">Databases &amp; Storage</h3>
+              </div>
+              <span class="skill-count">04</span>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">PostgreSQL</span>
+              <span class="skill-tag">Redis</span>
+              <span class="skill-tag">MongoDB</span>
+              <span class="skill-tag">BigQuery</span>
+            </div>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-card-head">
+              <div class="skill-card-title-wrap">
+                <div class="skill-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                  </svg>
+                </div>
+                <h3 class="skill-card-title">Development Tools &amp; Cloud</h3>
+              </div>
+              <span class="skill-count">06</span>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">Git</span>
+              <span class="skill-tag">Docker</span>
+              <span class="skill-tag">Kubernetes</span>
+              <span class="skill-tag">GitHub Actions</span>
+              <span class="skill-tag">AWS / GCP</span>
+              <span class="skill-tag">Linux</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / Education & Achievements -->
+    <section id="education" class="section reveal">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-marker">03 / Education</span>
+          <h2 class="section-title">Academic foundation, honors, and cloud certifications.</h2>
+        </div>
+
+        <div class="edu-layout">
+          <article class="edu-card">
+            <div>
+              <p class="edu-kicker">Academic Background</p>
+              <h3 class="edu-degree">B.S. in Computer Science</h3>
+              <p class="edu-school">University of California, Davis · 2020–2024</p>
+              <p style="font-size: 15px; color: var(--ink-secondary); line-height: 1.65;">
+                Completed honors-track coursework in Distributed Systems, Operating Systems, Database Architecture, Algorithms, and Human-Computer Interaction. Served as an undergraduate teaching assistant for Data Structures.
+              </p>
+            </div>
+            <div class="edu-metrics">
+              <span class="edu-badge is-highlight">GPA 3.85 / 4.0</span>
+              <span class="edu-badge">Magna Cum Laude</span>
+              <span class="edu-badge">CS Honors Track</span>
+            </div>
+          </article>
+
+          <div class="edu-side-stack">
+            <article class="cred-card">
+              <p class="edu-kicker">Awards &amp; Honors</p>
+              <ul class="cred-list">
+                <li class="cred-item">
+                  <span class="cred-name">1st Place — Regional FinTech Hackathon</span>
+                  <span class="cred-meta">2024</span>
+                </li>
+                <li class="cred-item">
+                  <span class="cred-name">Dean's Honors List</span>
+                  <span class="cred-meta">6 Semesters</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="cred-card">
+              <p class="edu-kicker">Certifications &amp; Training</p>
+              <ul class="cred-list">
+                <li class="cred-item">
+                  <span class="cred-name">AWS Certified Solutions Architect – Associate</span>
+                  <span class="cred-meta">AWS</span>
+                </li>
+                <li class="cred-item">
+                  <span class="cred-name">Google Cloud Associate Cloud Engineer</span>
+                  <span class="cred-meta">GCP</span>
+                </li>
+                <li class="cred-item">
+                  <span class="cred-name">Full-Stack Open</span>
+                  <span class="cred-meta">Univ. of Helsinki</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / Projects -->
+    <section id="projects" class="section reveal">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-marker">04 / Projects</span>
+          <h2 class="section-title">Selected engineering work &amp; system architectures.</h2>
+        </div>
+
+        <div class="projects-list">
+          <!-- Project 1: PulseBoard -->
+          <article class="project-card">
+            <div class="project-media">
+              <img
+                src="./assets/project-pulse.png"
+                alt="PulseBoard real-time distributed service health and latency monitoring dashboard"
+                class="project-shot"
+                loading="lazy"
+              />
+            </div>
+            <div class="project-body">
+              <div>
+                <div class="project-meta-top">
+                  <span>LEAD FULL-STACK ENGINEER</span>
+                  <span>2025</span>
+                </div>
+                <h3 class="project-title">PulseBoard</h3>
+                <p class="project-desc">
+                  Distributed microservices teams needed sub-second visibility into tail-latency spikes without heavy APM overhead. Built a Go ingestion worker streaming health heartbeats over WebSockets to a React dashboard with p95/p99 percentile rollups stored in PostgreSQL.
+                </p>
+                <div class="project-stack">
+                  <span class="mono-tag">React</span>
+                  <span class="mono-tag">Go</span>
+                  <span class="mono-tag">WebSockets</span>
+                  <span class="mono-tag">PostgreSQL</span>
+                </div>
+              </div>
+              <div class="project-actions">
+                <a href="https://github.com/alexrivera-dev/pulseboard" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                  GitHub Repo
+                </a>
+                <button type="button" class="btn btn-primary btn-sm open-case-study" data-project="pulse">
+                  Case Study
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 2: LedgerFlow -->
+          <article class="project-card">
+            <div class="project-media">
+              <img
+                src="./assets/project-ledger.png"
+                alt="LedgerFlow double-entry personal and freelance expense tracker interface"
+                class="project-shot"
+                loading="lazy"
+              />
+            </div>
+            <div class="project-body">
+              <div>
+                <div class="project-meta-top">
+                  <span>CREATOR &amp; ARCHITECT</span>
+                  <span>2024</span>
+                </div>
+                <h3 class="project-title">LedgerFlow</h3>
+                <p class="project-desc">
+                  Freelancers often struggle with fragmented bank exports and fragile spreadsheet formulas. Engineered a strict double-entry accounting ledger in Next.js and TypeScript with deterministic CSV bank reconciliation, idempotent imports, and cashflow reporting.
+                </p>
+                <div class="project-stack">
+                  <span class="mono-tag">Next.js</span>
+                  <span class="mono-tag">TypeScript</span>
+                  <span class="mono-tag">Prisma</span>
+                  <span class="mono-tag">PostgreSQL</span>
+                </div>
+              </div>
+              <div class="project-actions">
+                <a href="https://github.com/alexrivera-dev/ledgerflow" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                  GitHub Repo
+                </a>
+                <button type="button" class="btn btn-primary btn-sm open-case-study" data-project="ledger">
+                  Case Study
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 3: QueryForge -->
+          <article class="project-card">
+            <div class="project-media">
+              <img
+                src="./assets/project-query.png"
+                alt="QueryForge browser-based SQL playground and schema visualizer interface"
+                class="project-shot"
+                loading="lazy"
+              />
+            </div>
+            <div class="project-body">
+              <div>
+                <div class="project-meta-top">
+                  <span>FULL-STACK DEVELOPER</span>
+                  <span>2024</span>
+                </div>
+                <h3 class="project-title">QueryForge</h3>
+                <p class="project-desc">
+                  Built an interactive browser SQL workbench for exploring relational schemas and diagnosing slow queries. Runs sandboxed Dockerized Postgres instances orchestrated via FastAPI with Redis-cached execution plan trees and instant ER-diagram inspection.
+                </p>
+                <div class="project-stack">
+                  <span class="mono-tag">TypeScript</span>
+                  <span class="mono-tag">FastAPI</span>
+                  <span class="mono-tag">Redis</span>
+                  <span class="mono-tag">Docker</span>
+                </div>
+              </div>
+              <div class="project-actions">
+                <a href="https://github.com/alexrivera-dev/queryforge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                  GitHub Repo
+                </a>
+                <button type="button" class="btn btn-primary btn-sm open-case-study" data-project="query">
+                  Case Study
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 / Interactive Project — Tactile Precision Calculator -->
+    <section id="interactive" class="section reveal">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-marker">05 / Interactive</span>
+          <h2 class="section-title">Tactile Precision Calculator — live frontend instrument.</h2>
+        </div>
+
+        <div class="calc-workbench">
+          <!-- Machined Instrument Chassis -->
+          <div class="calc-chassis" role="region" aria-label="Tactile Precision Calculator">
+            <div class="calc-topbar">
+              <div class="calc-model-badge">
+                <span aria-hidden="true"></span>
+                AR-05 PRECISION INSTRUMENT
+              </div>
+              <div class="calc-controls-right">
+                <button type="button" class="angle-btn" id="angleToggle" aria-label="Toggle angle unit between Degrees and Radians" title="Toggle DEG / RAD">
+                  DEG
+                </button>
+                <div class="segmented-toggle" role="group" aria-label="Calculator Mode">
+                  <button type="button" class="seg-btn is-active" id="modeStandardBtn" aria-pressed="true">Standard</button>
+                  <button type="button" class="seg-btn" id="modeSciBtn" aria-pressed="false">Scientific</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="calc-screen" aria-live="polite">
+              <div class="calc-expression" id="calcExpression">&nbsp;</div>
+              <div class="calc-readout-row">
+                <button type="button" class="calc-copy-btn" id="calcCopyBtn" aria-label="Copy current result to clipboard">
+                  Copy
+                </button>
+                <output class="calc-readout" id="calcReadout" for="calcKeypad">0</output>
+              </div>
+            </div>
+
+            <!-- Scientific Keys (toggled) -->
+            <div class="calc-sci-grid" id="calcSciGrid" aria-hidden="true">
+              <button type="button" class="calc-key is-fn" data-action="sci" data-val="sin">sin</button>
+              <button type="button" class="calc-key is-fn" data-action="sci" data-val="cos">cos</button>
+              <button type="button" class="calc-key is-fn" data-action="sci" data-val="tan">tan</button>
+              <button type="button" class="calc-key is-fn" data-action="sci" data-val="sqrt">√</button>
+              <button type="button" class="calc-key is-fn" data-action="sci" data-val="sq">x²</button>
+
+              <button type="button" class="calc-key is-fn" data-action="sci" data-val="ln">ln</button>
+              <button type="button" class="calc-key is-fn" data-action="sci" data-val="log">log</button>
+              <button type="button" class="calc-key is-fn" data-action="const" data-val="pi">π</button>
+              <button type="button" class="calc-key is-fn" data-action="paren" data-val="(">(</button>
+              <button type="button" class="calc-key is-fn" data-action="paren" data-val=")">)</button>
+            </div>
+
+            <!-- Standard Keypad -->
+            <div class="calc-keypad" id="calcKeypad">
+              <button type="button" class="calc-key is-clear" data-action="clear" data-key="Escape">C</button>
+              <button type="button" class="calc-key is-op" data-action="backspace" data-key="Backspace" aria-label="Backspace">⌫</button>
+              <button type="button" class="calc-key is-op" data-action="percent" data-key="%">%</button>
+              <button type="button" class="calc-key is-op" data-action="op" data-val="/" data-key="/">÷</button>
+
+              <button type="button" class="calc-key" data-action="digit" data-val="7" data-key="7">7</button>
+              <button type="button" class="calc-key" data-action="digit" data-val="8" data-key="8">8</button>
+              <button type="button" class="calc-key" data-action="digit" data-val="9" data-key="9">9</button>
+              <button type="button" class="calc-key is-op" data-action="op" data-val="*" data-key="*">×</button>
+
+              <button type="button" class="calc-key" data-action="digit" data-val="4" data-key="4">4</button>
+              <button type="button" class="calc-key" data-action="digit" data-val="5" data-key="5">5</button>
+              <button type="button" class="calc-key" data-action="digit" data-val="6" data-key="6">6</button>
+              <button type="button" class="calc-key is-op" data-action="op" data-val="-" data-key="-">−</button>
+
+              <button type="button" class="calc-key" data-action="digit" data-val="1" data-key="1">1</button>
+              <button type="button" class="calc-key" data-action="digit" data-val="2" data-key="2">2</button>
+              <button type="button" class="calc-key" data-action="digit" data-val="3" data-key="3">3</button>
+              <button type="button" class="calc-key is-op" data-action="op" data-val="+" data-key="+">+</button>
+
+              <button type="button" class="calc-key" data-action="negate" aria-label="Toggle sign">±</button>
+              <button type="button" class="calc-key" data-action="digit" data-val="0" data-key="0">0</button>
+              <button type="button" class="calc-key" data-action="decimal" data-key=".">.</button>
+              <button type="button" class="calc-key is-equals" data-action="equals" data-key="Enter">=</button>
+            </div>
+
+            <div class="calc-kbd-hint">
+              <span>Keyboard: 0–9, + − * /, Enter, Backspace, Esc</span>
+              <span id="calcModeLabel">STANDARD</span>
+            </div>
+          </div>
+
+          <!-- Calculation History Tape -->
+          <aside class="calc-tape-card" aria-label="Calculation History Tape">
+            <div class="tape-header">
+              <span class="tape-title">History Tape</span>
+              <button type="button" class="tape-clear-btn" id="clearHistoryBtn" disabled>
+                Clear History
+              </button>
+            </div>
+            <div class="tape-list" id="tapeList">
+              <div class="tape-empty" id="tapeEmpty">
+                No calculations recorded yet.
+                <code>Try 128 * 4 or switch to Scientific mode.</code>
+              </div>
+            </div>
+            <div class="tape-footer">
+              Click any entry to reload its result into the display.
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 / Contact -->
+    <section id="contact" class="section reveal" style="border-bottom: none;">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-marker">06 / Contact</span>
+          <h2 class="section-title">Let's build something reliable together.</h2>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info-stack">
+            <p class="contact-lead">
+              I'm currently open to full-stack and backend-leaning software engineering roles. Whether you're hiring for your team or want to talk distributed systems, feel free to reach out directly.
+            </p>
+
+            <div class="email-box">
+              <div>
+                <div style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em;">Direct Email</div>
+                <a href="mailto:alex.rivera@example.com" class="email-address" id="emailText">alex.rivera@example.com</a>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="copyEmailBtn">
+                Copy Email
+              </button>
+            </div>
+
+            <div class="social-links-grid">
+              <a href="https://github.com/alexrivera-dev" target="_blank" rel="noopener noreferrer" class="social-card">
+                GitHub <span>/alexrivera-dev</span>
+              </a>
+              <a href="https://linkedin.com/in/alexrivera-dev" target="_blank" rel="noopener noreferrer" class="social-card">
+                LinkedIn <span>/in/alexrivera-dev</span>
+              </a>
+              <a href="https://x.com/alexrivera_dev" target="_blank" rel="noopener noreferrer" class="social-card">
+                X / Twitter <span>@alexrivera_dev</span>
+              </a>
+              <div class="social-card" style="cursor: default;">
+                Timezone <span>PST (UTC−8)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form-card">
+            <form id="contactForm" novalidate>
+              <div class="form-group">
+                <label for="contactName" class="form-label">Name</label>
+                <input type="text" id="contactName" name="name" class="form-control" placeholder="Jane Doe" required />
+                <p class="form-error" id="nameError">Please enter your name.</p>
+              </div>
+
+              <div class="form-group">
+                <label for="contactEmail" class="form-label">Email</label>
+                <input type="email" id="contactEmail" name="email" class="form-control" placeholder="jane@company.com" required />
+                <p class="form-error" id="emailError">Please enter a valid email address.</p>
+              </div>
+
+              <div class="form-group">
+                <label for="contactMessage" class="form-label">Message</label>
+                <textarea id="contactMessage" name="message" class="form-control" placeholder="Tell me about the role, team, or project..." required></textarea>
+                <p class="form-error" id="messageError">Please include a brief message (at least 10 characters).</p>
+              </div>
+
+              <button type="submit" class="btn btn-accent" style="width: 100%;">
+                Send Message
+              </button>
+
+              <div class="form-success-banner" id="formSuccessBanner" role="status">
+                Thanks for reaching out! Your message has been prepared for Alex Rivera — I'll respond within 24 hours.
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Alex Rivera · Engineered with vanilla HTML, CSS &amp; JS.</span>
+      <a href="#top" class="back-to-top">
+        Back to top ↑
+      </a>
+    </div>
+  </footer>
+
+  <!-- Case Study Modal -->
+  <div class="modal-backdrop" id="caseStudyModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Project Case Study</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         1. MOBILE MENU & SCROLL NAVIGATION
+      ========================================= */
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+
+      function setDrawer(open) {
+        mobileDrawer.classList.toggle('is-open', open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        mobileDrawer.setAttribute('aria-hidden', String(!open));
+        document.body.style.overflow = open ? 'hidden' : '';
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = mobileDrawer.classList.contains('is-open');
+        setDrawer(!isOpen);
+      });
+
+      mobileNavItems.forEach((item) => {
+        item.addEventListener('click', () => setDrawer(false));
+      });
+
+      // Active nav link & reveal animations
+      const sections = document.querySelectorAll('main section[id]');
+      const navLinks = document.querySelectorAll('.nav-links .nav-link');
+
+      const navObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              navLinks.forEach((link) => {
+                link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+              });
+            }
+          });
+        },
+        { rootMargin: '-30% 0px -55% 0px' }
+      );
+
+      sections.forEach((sec) => navObserver.observe(sec));
+
+      const revealEls = document.querySelectorAll('.reveal');
+      const revealObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+      revealEls.forEach((el) => revealObserver.observe(el));
+
+      /* =========================================
+         2. PROJECT CASE STUDY MODAL
+      ========================================= */
+      const caseStudies = {
+        pulse: {
+          title: 'PulseBoard — Distributed Health & Latency Monitor',
+          image: './assets/project-pulse.png',
+          role: 'Lead Full-Stack Engineer · 2025',
+          problem:
+            'Engineering teams running 20+ Go and Node microservices lacked lightweight real-time visibility into p95/p99 tail-latency regressions during deployments without paying for heavy enterprise APM agents.',
+          architecture:
+            'Built a concurrent Go telemetry collector that aggregates health pings over gRPC, computes sliding-window percentiles in memory, persists 1-minute rollups to PostgreSQL, and pushes live diffs over WebSockets to a React + Canvas dashboard.',
+          outcome:
+            'Sub-200ms end-to-end dashboard update latency at 5,000 events/sec with zero dropped WebSocket frames under simulated packet loss.'
+        },
+        ledger: {
+          title: 'LedgerFlow — Double-Entry Expense & Reconciliation',
+          image: './assets/project-ledger.png',
+          role: 'Creator & Architect · 2024',
+          problem:
+            'Independent contractors frequently lose hours reconciling multi-bank CSV exports against tax categories, often introducing silent rounding or duplicate-entry bugs in spreadsheets.',
+          architecture:
+            'Designed an immutable double-entry ledger schema in PostgreSQL via Prisma using integer-cent arithmetic. Implemented a deterministic CSV parser with SHA-256 row fingerprinting for idempotent bank statement imports in Next.js and TypeScript.',
+          outcome:
+            'Eliminated duplicate transaction imports and reduced monthly reconciliation time from ~3 hours to under 4 minutes across 1,200+ test ledger entries.'
+        },
+        query: {
+          title: 'QueryForge — SQL Playground & Schema Visualizer',
+          image: './assets/project-query.png',
+          role: 'Full-Stack Developer · 2024',
+          problem:
+            'Debugging complex multi-join queries and reading raw EXPLAIN ANALYZE output slows down backend onboarding and query optimization reviews.',
+          architecture:
+            'Created a split-pane TypeScript SQL editor backed by FastAPI and ephemeral Dockerized PostgreSQL containers. Execution plans are parsed into interactive cost-weighted trees and cached in Redis for instant side-by-side query comparison.',
+          outcome:
+            'Enabled instant visual identification of sequential scans and missing composite indexes across sample schemas with <120ms plan-tree rendering.'
+        }
+      };
+
+      const modal = document.getElementById('caseStudyModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+      function openCaseStudy(key) {
+        const data = caseStudies[key];
+        if (!data) return;
+        modalTitle.textContent = data.title;
+        modalBody.innerHTML = `
+          <img src="${data.image}" alt="${data.title}" class="modal-shot" />
+          <div style="font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);">${data.role}</div>
+          <div>
+            <div class="modal-section-label">Problem</div>
+            <p class="modal-text">${data.problem}</p>
+          </div>
+          <div>
+            <div class="modal-section-label">Architecture &amp; Engineering</div>
+            <p class="modal-text">${data.architecture}</p>
+          </div>
+          <div>
+            <div class="modal-section-label">Outcome</div>
+            <p class="modal-text">${data.outcome}</p>
+          </div>
+        `;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        modalCloseBtn.focus();
+      }
+
+      function closeCaseStudy() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.open-case-study').forEach((btn) => {
+        btn.addEventListener('click', () => openCaseStudy(btn.dataset.project));
+      });
+
+      modalCloseBtn.addEventListener('click', closeCaseStudy);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeCaseStudy();
+      });
+
+      /* =========================================
+         3. TACTILE PRECISION CALCULATOR
+      ========================================= */
+      const calcExpressionEl = document.getElementById('calcExpression');
+      const calcReadoutEl = document.getElementById('calcReadout');
+      const calcSciGrid = document.getElementById('calcSciGrid');
+      const modeStandardBtn = document.getElementById('modeStandardBtn');
+      const modeSciBtn = document.getElementById('modeSciBtn');
+      const calcModeLabel = document.getElementById('calcModeLabel');
+      const angleToggleBtn = document.getElementById('angleToggle');
+      const calcCopyBtn = document.getElementById('calcCopyBtn');
+      const tapeListEl = document.getElementById('tapeList');
+      const tapeEmptyEl = document.getElementById('tapeEmpty');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+      const state = {
+        tokens: [],       // expression tokens like ['12', '+', '(', '3', '*', '4', ')']
+        currentInput: '0',
+        justEvaluated: false,
+        hasError: false,
+        scientific: false,
+        angleMode: 'DEG', // 'DEG' or 'RAD'
+        history: []
+      };
+
+      const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+      function formatNumber(num) {
+        if (!Number.isFinite(num)) return 'Error';
+        if (Math.abs(num) < 1e-12) num = 0;
+        if (Math.abs(num) >= 1e12 || (num !== 0 && Math.abs(num) < 1e-7)) {
+          return num.toExponential(6).replace(/\.?0+e/, 'e');
+        }
+        const rounded = Math.round(num * 1e10) / 1e10;
+        return String(rounded);
+      }
+
+      function buildExpressionString() {
+        const parts = state.tokens.map((t) => opSymbols[t] || t);
+        if (!state.justEvaluated && state.currentInput !== '' && !state.hasError) {
+          // Only append currentInput if last token wasn't a closing paren or pi
+          const last = state.tokens[state.tokens.length - 1];
+          if (last !== ')' && last !== 'π') {
+            parts.push(state.currentInput);
+          }
+        }
+        return parts.join(' ');
+      }
+
+      function renderDisplay() {
+        if (state.hasError) {
+          calcReadoutEl.textContent = 'Error';
+          calcExpressionEl.textContent = state.tokens.map((t) => opSymbols[t] || t).join(' ') || '\u00A0';
+          return;
+        }
+        calcReadoutEl.textContent = state.currentInput;
+        const expr = state.tokens.length > 0
+          ? state.tokens.map((t) => opSymbols[t] || t).join(' ')
+          : '\u00A0';
+        calcExpressionEl.textContent = expr;
+      }
+
+      function resetAll() {
+        state.tokens = [];
+        state.currentInput = '0';
+        state.justEvaluated = false;
+        state.hasError = false;
+        renderDisplay();
+      }
+
+      function inputDigit(digit) {
+        if (state.hasError) resetAll();
+        if (state.justEvaluated) {
+          state.tokens = [];
+          state.currentInput = digit;
+          state.justEvaluated = false;
+          renderDisplay();
+          return;
+        }
+        const last = state.tokens[state.tokens.length - 1];
+        if (last === ')' || last === 'π') {
+          state.tokens.push('*');
+        }
+        if (state.currentInput === '0') {
+          state.currentInput = digit;
+        } else if (state.currentInput.length < 16) {
+          state.currentInput += digit;
+        }
+        renderDisplay();
+      }
+
+      function inputDecimal() {
+        if (state.hasError) resetAll();
+        if (state.justEvaluated) {
+          state.tokens = [];
+          state.currentInput = '0.';
+          state.justEvaluated = false;
+          renderDisplay();
+          return;
+        }
+        if (!state.currentInput.includes('.')) {
+          state.currentInput += '.';
+        }
+        renderDisplay();
+      }
+
+      function inputNegate() {
+        if (state.hasError) return;
+        if (state.currentInput === '0') return;
+        if (state.currentInput.startsWith('-')) {
+          state.currentInput = state.currentInput.slice(1);
+        } else {
+          state.currentInput = '-' + state.currentInput;
+        }
+        renderDisplay();
+      }
+
+      function inputPercent() {
+        if (state.hasError) return;
+        const val = parseFloat(state.currentInput);
+        if (Number.isNaN(val)) return;
+        state.currentInput = formatNumber(val / 100);
+        renderDisplay();
+      }
+
+      function inputBackspace() {
+        if (state.hasError) {
+          resetAll();
+          return;
+        }
+        if (state.justEvaluated) {
+          state.tokens = [];
+          state.justEvaluated = false;
+        }
+        if (state.currentInput.length <= 1 || (state.currentInput.length === 2 && state.currentInput.startsWith('-'))) {
+          state.currentInput = '0';
+        } else {
+          state.currentInput = state.currentInput.slice(0, -1);
+        }
+        renderDisplay();
+      }
+
+      function isOperator(tok) {
+        return tok === '+' || tok === '-' || tok === '*' || tok === '/';
+      }
+
+      function inputOperator(op) {
+        if (state.hasError) return;
+        if (state.justEvaluated) {
+          state.tokens = [state.currentInput, op];
+          state.currentInput = '0';
+          state.justEvaluated = false;
+          renderDisplay();
+          return;
+        }
+        const last = state.tokens[state.tokens.length - 1];
+        if (last === ')' || last === 'π') {
+          state.tokens.push(op);
+        } else if (isOperator(last) && state.currentInput === '0') {
+          state.tokens[state.tokens.length - 1] = op;
+        } else if (last === '(' && state.currentInput === '0') {
+          // Ignore operator right after '(' unless negative handled via +/-
+          return;
+        } else {
+          state.tokens.push(state.currentInput, op);
+          state.currentInput = '0';
+        }
+        renderDisplay();
+      }
+
+      function inputParen(paren) {
+        if (state.hasError) resetAll();
+        if (state.justEvaluated) {
+          state.tokens = [];
+          state.justEvaluated = false;
+        }
+        const last = state.tokens[state.tokens.length - 1];
+        if (paren === '(') {
+          if (state.currentInput !== '0') {
+            state.tokens.push(state.currentInput, '*', '(');
+            state.currentInput = '0';
+          } else if (last === ')' || last === 'π') {
+            state.tokens.push('*', '(');
+          } else {
+            state.tokens.push('(');
+          }
+        } else {
+          const openCount = state.tokens.filter((t) => t === '(').length;
+          const closeCount = state.tokens.filter((t) => t === ')').length;
+          if (openCount > closeCount) {
+            if (last !== ')' && last !== 'π' && !isOperator(last)) {
+              state.tokens.push(state.currentInput);
+              state.currentInput = '0';
+            } else if (isOperator(last)) {
+              state.tokens.push(state.currentInput);
+              state.currentInput = '0';
+            }
+            state.tokens.push(')');
+          }
+        }
+        renderDisplay();
+      }
+
+      function inputConstant(name) {
+        if (state.hasError) resetAll();
+        if (state.justEvaluated) {
+          state.tokens = [];
+          state.justEvaluated = false;
+        }
+        if (name === 'pi') {
+          state.currentInput = formatNumber(Math.PI);
+        }
+        renderDisplay();
+      }
+
+      function applyScientific(fn) {
+        if (state.hasError) return;
+        const val = parseFloat(state.currentInput);
+        if (Number.isNaN(val)) return;
+
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const angleVal = state.angleMode === 'DEG' ? toRad(val) : val;
+        let res;
+        let label;
+
+        switch (fn) {
+          case 'sin':
+            res = Math.sin(angleVal);
+            label = `sin(${state.currentInput}${state.angleMode === 'DEG' ? '°' : ''})`;
+            break;
+          case 'cos':
+            res = Math.cos(angleVal);
+            label = `cos(${state.currentInput}${state.angleMode === 'DEG' ? '°' : ''})`;
+            break;
+          case 'tan':
+            if (state.angleMode === 'DEG' && Math.abs(val % 180) === 90) {
+              res = NaN;
+            } else {
+              res = Math.tan(angleVal);
+            }
+            label = `tan(${state.currentInput}${state.angleMode === 'DEG' ? '°' : ''})`;
+            break;
+          case 'sqrt':
+            res = val < 0 ? NaN : Math.sqrt(val);
+            label = `√(${state.currentInput})`;
+            break;
+          case 'sq':
+            res = val * val;
+            label = `(${state.currentInput})²`;
+            break;
+          case 'ln':
+            res = val <= 0 ? NaN : Math.log(val);
+            label = `ln(${state.currentInput})`;
+            break;
+          case 'log':
+            res = val <= 0 ? NaN : Math.log10(val);
+            label = `log(${state.currentInput})`;
+            break;
+          default:
+            return;
+        }
+
+        if (!Number.isFinite(res)) {
+          state.hasError = true;
+          state.tokens = [label];
+          renderDisplay();
+          return;
+        }
+
+        const formatted = formatNumber(res);
+        if (state.tokens.length === 0) {
+          addHistory(label, formatted);
+          state.tokens = [label, '='];
+          state.currentInput = formatted;
+          state.justEvaluated = true;
+        } else {
+          state.currentInput = formatted;
+        }
+        renderDisplay();
+      }
+
+      // Safe Shunting-Yard / RPN evaluator (no eval)
+      function evaluateTokens(rawTokens) {
+        const precedence = { '+': 1, '-': 1, '*': 2, '/': 2 };
+        const output = [];
+        const ops = [];
+
+        for (const tok of rawTokens) {
+          if (!Number.isNaN(Number(tok))) {
+            output.push(Number(tok));
+          } else if (isOperator(tok)) {
+            while (
+              ops.length > 0 &&
+              isOperator(ops[ops.length - 1]) &&
+              precedence[ops[ops.length - 1]] >= precedence[tok]
+            ) {
+              output.push(ops.pop());
+            }
+            ops.push(tok);
+          } else if (tok === '(') {
+            ops.push(tok);
+          } else if (tok === ')') {
+            while (ops.length > 0 && ops[ops.length - 1] !== '(') {
+              output.push(ops.pop());
+            }
+            if (ops[ops.length - 1] === '(') ops.pop();
+          }
+        }
+        while (ops.length > 0) {
+          const top = ops.pop();
+          if (top !== '(') output.push(top);
+        }
+
+        const stack = [];
+        for (const item of output) {
+          if (typeof item === 'number') {
+            stack.push(item);
+          } else {
+            const b = stack.pop();
+            const a = stack.pop();
+            if (a === undefined || b === undefined) return NaN;
+            if (item === '+') stack.push(a + b);
+            else if (item === '-') stack.push(a - b);
+            else if (item === '*') stack.push(a * b);
+            else if (item === '/') {
+              if (b === 0) return NaN;
+              stack.push(a / b);
+            }
+          }
+        }
+        return stack.length === 1 ? stack[0] : NaN;
+      }
+
+      function evaluate() {
+        if (state.hasError) return;
+        if (state.justEvaluated) return;
+
+        const evalTokens = [...state.tokens];
+        const last = evalTokens[evalTokens.length - 1];
+        if (last !== ')') {
+          evalTokens.push(state.currentInput);
+        }
+
+        // Auto-close any unclosed parentheses
+        const openCount = evalTokens.filter((t) => t === '(').length;
+        const closeCount = evalTokens.filter((t) => t === ')').length;
+        for (let i = 0; i < openCount - closeCount; i++) {
+          evalTokens.push(')');
+        }
+
+        const exprLabel = evalTokens.map((t) => opSymbols[t] || t).join(' ');
+        const result = evaluateTokens(evalTokens);
+
+        if (!Number.isFinite(result)) {
+          state.hasError = true;
+          state.tokens = evalTokens;
+          renderDisplay();
+          return;
+        }
+
+        const formatted = formatNumber(result);
+        addHistory(exprLabel, formatted);
+        state.tokens = [...evalTokens, '='];
+        state.currentInput = formatted;
+        state.justEvaluated = true;
+        renderDisplay();
+      }
+
+      function addHistory(expr, result) {
+        state.history.unshift({ expr, result });
+        if (state.history.length > 30) state.history.pop();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        clearHistoryBtn.disabled = state.history.length === 0;
+        if (state.history.length === 0) {
+          tapeListEl.innerHTML = '';
+          tapeListEl.appendChild(tapeEmptyEl);
+          return;
+        }
+        tapeListEl.innerHTML = '';
+        state.history.forEach((entry) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tape-item';
+          btn.setAttribute('aria-label', `Reload result ${entry.result} from ${entry.expr}`);
+          btn.innerHTML = `
+            <span class="tape-item-expr">${entry.expr} =</span>
+            <span class="tape-item-res">${entry.result}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.hasError = false;
+            state.tokens = [];
+            state.currentInput = entry.result;
+            state.justEvaluated = false;
+            renderDisplay();
+          });
+          tapeListEl.appendChild(btn);
+        });
+      }
+
+      clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        renderHistory();
+      });
+
+      // Mode & Angle toggles
+      function setSciMode(enabled) {
+        state.scientific = enabled;
+        calcSciGrid.classList.toggle('is-visible', enabled);
+        calcSciGrid.setAttribute('aria-hidden', String(!enabled));
+        modeStandardBtn.classList.toggle('is-active', !enabled);
+        modeStandardBtn.setAttribute('aria-pressed', String(!enabled));
+        modeSciBtn.classList.toggle('is-active', enabled);
+        modeSciBtn.setAttribute('aria-pressed', String(enabled));
+        calcModeLabel.textContent = enabled ? `SCIENTIFIC · ${state.angleMode}` : 'STANDARD';
+      }
+
+      modeStandardBtn.addEventListener('click', () => setSciMode(false));
+      modeSciBtn.addEventListener('click', () => setSciMode(true));
+
+      angleToggleBtn.addEventListener('click', () => {
+        state.angleMode = state.angleMode === 'DEG' ? 'RAD' : 'DEG';
+        angleToggleBtn.textContent = state.angleMode;
+        if (state.scientific) {
+          calcModeLabel.textContent = `SCIENTIFIC · ${state.angleMode}`;
+        }
+      });
+
+      // Copy result button
+      calcCopyBtn.addEventListener('click', async () => {
+        const text = calcReadoutEl.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          calcCopyBtn.textContent = 'Copied!';
+          calcCopyBtn.classList.add('is-copied');
+          setTimeout(() => {
+            calcCopyBtn.textContent = 'Copy';
+            calcCopyBtn.classList.remove('is-copied');
+          }, 1500);
+        } catch {
+          calcCopyBtn.textContent = 'Copied';
+        }
+      });
+
+      // Keypad clicks
+      function handleCalcButton(btn) {
+        const action = btn.dataset.action;
+        const val = btn.dataset.val;
+        if (action === 'digit') inputDigit(val);
+        else if (action === 'decimal') inputDecimal();
+        else if (action === 'op') inputOperator(val);
+        else if (action === 'equals') evaluate();
+        else if (action === 'clear') resetAll();
+        else if (action === 'backspace') inputBackspace();
+        else if (action === 'negate') inputNegate();
+        else if (action === 'percent') inputPercent();
+        else if (action === 'paren') inputParen(val);
+        else if (action === 'const') inputConstant(val);
+        else if (action === 'sci') applyScientific(val);
+      }
+
+      document.querySelectorAll('.calc-key').forEach((btn) => {
+        btn.addEventListener('click', () => handleCalcButton(btn));
+      });
+
+      // Keyboard support (global, except when typing in form inputs or modal open)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+          closeCaseStudy();
+          return;
+        }
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || modal.classList.contains('is-open')) {
+          return;
+        }
+
+        let matched = true;
+        let selectorKey = e.key;
+
+        if (/^[0-9]$/.test(e.key)) {
+          inputDigit(e.key);
+        } else if (e.key === '.') {
+          inputDecimal();
+        } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+          inputOperator(e.key);
+        } else if (e.key === '%') {
+          inputPercent();
+        } else if (e.key === '(' || e.key === ')') {
+          inputParen(e.key);
+        } else if (e.key === 'Enter' || e.key === '=') {
+          e.preventDefault();
+          evaluate();
+          selectorKey = 'Enter';
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          inputBackspace();
+        } else if (e.key === 'Escape') {
+          resetAll();
+        } else {
+          matched = false;
+        }
+
+        if (matched) {
+          const btn = document.querySelector(`.calc-key[data-key="${selectorKey}"]`);
+          if (btn) {
+            btn.classList.add('is-pressed');
+            setTimeout(() => btn.classList.remove('is-pressed'), 120);
+          }
+        }
+      });
+
+      /* =========================================
+         4. CONTACT FORM & COPY EMAIL
+      ========================================= */
+      const copyEmailBtn = document.getElementById('copyEmailBtn');
+      const emailText = document.getElementById('emailText').textContent.trim();
+
+      copyEmailBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(emailText);
+        } catch {
+          // Fallback if clipboard API blocked
+        }
+        copyEmailBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyEmailBtn.textContent = 'Copy Email';
+        }, 1800);
+      });
+
+      const contactForm = document.getElementById('contactForm');
+      const nameInput = document.getElementById('contactName');
+      const emailInput = document.getElementById('contactEmail');
+      const messageInput = document.getElementById('contactMessage');
+      const nameError = document.getElementById('nameError');
+      const emailError = document.getElementById('emailError');
+      const messageError = document.getElementById('messageError');
+      const formSuccessBanner = document.getElementById('formSuccessBanner');
+
+      function setFieldValidity(input, errorEl, isValid) {
+        input.setAttribute('aria-invalid', String(!isValid));
+        errorEl.classList.toggle('is-visible', !isValid);
+      }
+
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameValid = nameInput.value.trim().length >= 2;
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+        const messageValid = messageInput.value.trim().length >= 10;
+
+        setFieldValidity(nameInput, nameError, nameValid);
+        setFieldValidity(emailInput, emailError, emailValid);
+        setFieldValidity(messageInput, messageError, messageValid);
+
+        if (nameValid && emailValid && messageValid) {
+          formSuccessBanner.classList.add('is-visible');
+          contactForm.reset();
+        } else {
+          formSuccessBanner.classList.remove('is-visible');
+        }
+      });
+
+      [nameInput, emailInput, messageInput].forEach((input) => {
+        input.addEventListener('input', () => {
+          if (input.getAttribute('aria-invalid') === 'true') {
+            input.setAttribute('aria-invalid', 'false');
+          }
+        });
+      });
+
+      renderDisplay();
+    })();
+  </script>
+</body>
+</html>
