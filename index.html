@@ -689,10 +689,10 @@
           <div class="rps-console" role="region" aria-label="Rock Paper Scissors game">
             <div class="rps-console-topbar">
               <span class="rps-model-badge"><span aria-hidden="true"></span> RPS-01 · SESSION GAME</span>
-              <span class="rps-round-label">BEST OF NO ONE <span aria-hidden="true">/</span> PLAY ON</span>
+              <span class="rps-round-label">OPEN PLAY <span aria-hidden="true">/</span> SESSION SCORE</span>
             </div>
 
-            <div class="rps-display" aria-label="Latest round">
+            <div class="rps-display" role="group" aria-label="Latest round moves">
               <div class="rps-move">
                 <span class="rps-move-caption">YOU</span>
                 <span class="rps-move-glyph" id="rpsPlayerGlyph" aria-hidden="true">—</span>
@@ -725,7 +725,7 @@
               </button>
             </div>
 
-            <div class="rps-scorebar" aria-label="Session score">
+            <div class="rps-scorebar" role="group" aria-label="Session score">
               <div class="rps-score">
                 <span>YOU</span>
                 <output id="rpsPlayerScore" aria-label="Your wins">0</output>

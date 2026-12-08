@@ -679,7 +679,107 @@
       });
 
       /* =========================================
-         4. CONTACT FORM & COPY EMAIL
+         4. ROCK PAPER SCISSORS
+      ========================================= */
+      const rpsConsole = document.querySelector('.rps-console');
+      const rpsButtons = document.querySelectorAll('.rps-move-button');
+      const rpsPlayerGlyph = document.getElementById('rpsPlayerGlyph');
+      const rpsComputerGlyph = document.getElementById('rpsComputerGlyph');
+      const rpsPlayerLabel = document.getElementById('rpsPlayerLabel');
+      const rpsComputerLabel = document.getElementById('rpsComputerLabel');
+      const rpsVerdict = document.getElementById('rpsVerdict');
+      const rpsAnnouncement = document.getElementById('rpsAnnouncement');
+      const rpsReset = document.getElementById('rpsReset');
+      const rpsScoreElements = {
+        player: document.getElementById('rpsPlayerScore'),
+        draw: document.getElementById('rpsDrawScore'),
+        computer: document.getElementById('rpsComputerScore')
+      };
+      const rpsMoves = [
+        { name: 'rock', label: 'Rock', glyph: '✊' },
+        { name: 'paper', label: 'Paper', glyph: '✋' },
+        { name: 'scissors', label: 'Scissors', glyph: '✌' }
+      ];
+      const rpsBeats = {
+        rock: 'scissors',
+        paper: 'rock',
+        scissors: 'paper'
+      };
+      const rpsScore = { player: 0, draw: 0, computer: 0, rounds: 0 };
+
+      function playRpsMove(playerMove) {
+        const computerMove = rpsMoves[Math.floor(Math.random() * rpsMoves.length)];
+        const outcome = playerMove.name === computerMove.name
+          ? 'draw'
+          : rpsBeats[playerMove.name] === computerMove.name ? 'win' : 'loss';
+        const outcomeCopy = {
+          win: 'You win this round.',
+          draw: 'This round is a draw.',
+          loss: 'The computer wins this round.'
+        };
+
+        rpsScore.rounds += 1;
+        rpsScore[outcome === 'win' ? 'player' : outcome === 'loss' ? 'computer' : 'draw'] += 1;
+        rpsPlayerGlyph.textContent = playerMove.glyph;
+        rpsComputerGlyph.textContent = computerMove.glyph;
+        rpsPlayerLabel.textContent = playerMove.label;
+        rpsComputerLabel.textContent = computerMove.label;
+        rpsConsole.dataset.result = outcome;
+        rpsVerdict.textContent = outcome === 'win' ? 'YOU WIN' : outcome === 'draw' ? 'DRAW' : 'COMPUTER WINS';
+        rpsScoreElements.player.textContent = String(rpsScore.player);
+        rpsScoreElements.draw.textContent = String(rpsScore.draw);
+        rpsScoreElements.computer.textContent = String(rpsScore.computer);
+        rpsReset.disabled = false;
+        rpsAnnouncement.textContent = `Round ${rpsScore.rounds}: You chose ${playerMove.label}; the computer chose ${computerMove.label}. ${outcomeCopy[outcome]}`;
+      }
+
+      rpsButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const playerMove = rpsMoves.find((move) => move.name === button.dataset.rpsMove);
+          if (playerMove) playRpsMove(playerMove);
+        });
+      });
+
+      rpsReset.addEventListener('click', () => {
+        const previousRounds = rpsScore.rounds;
+        rpsScore.player = 0;
+        rpsScore.draw = 0;
+        rpsScore.computer = 0;
+        rpsScore.rounds = 0;
+        Object.values(rpsScoreElements).forEach((score) => {
+          score.textContent = '0';
+        });
+        rpsPlayerGlyph.textContent = '—';
+        rpsComputerGlyph.textContent = '—';
+        rpsPlayerLabel.textContent = 'Ready';
+        rpsComputerLabel.textContent = 'Waiting';
+        rpsVerdict.textContent = 'Make the first move.';
+        rpsAnnouncement.textContent = `Score reset after ${previousRounds} ${previousRounds === 1 ? 'round' : 'rounds'}. Choose your move to begin again.`;
+        rpsConsole.removeAttribute('data-result');
+        rpsReset.disabled = true;
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const shortcutMoves = { r: 'rock', p: 'paper', s: 'scissors' };
+        const target = e.target;
+        const isTyping = target instanceof HTMLElement
+          && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+        if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || isTyping
+          || modal.classList.contains('is-open')
+          || !document.querySelector('[data-view="interactive"]').classList.contains('is-active')) {
+          return;
+        }
+
+        const moveName = shortcutMoves[e.key.toLowerCase()];
+        const playerMove = rpsMoves.find((move) => move.name === moveName);
+        if (playerMove) {
+          e.preventDefault();
+          playRpsMove(playerMove);
+        }
+      });
+
+      /* =========================================
+         5. CONTACT FORM & COPY EMAIL
       ========================================= */
       const copyEmailBtn = document.getElementById('copyEmailBtn');
       const emailText = document.getElementById('emailText').textContent.trim();
