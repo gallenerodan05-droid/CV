@@ -2607,3 +2607,51 @@
     .mobile-drawer {
       inset: var(--nav-h) 0 0 0;
     }
+
+    /* ===========================
+       LIQUID CURSOR
+       A chain of accent blobs trails the real cursor; an SVG goo filter
+       merges them into one liquid shape. The native cursor stays.
+       JS (app.js, section 10) injects the markup and the filter.
+       Fine pointers only; off for touch and reduced motion.
+    =========================== */
+    .liquid-cursor {
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .liquid-cursor {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        pointer-events: none;     /* clicks and focus pass straight through */
+        filter: url(#liquid-goo);
+        opacity: 0;
+        transition: opacity 300ms ease;
+      }
+
+      .liquid-cursor.is-visible {
+        opacity: 0.5;             /* translucent, so text underneath stays readable */
+      }
+
+      .liquid-blob {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--d);
+        height: var(--d);
+        margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+        border-radius: 50%;
+        background: var(--accent);
+        scale: 1;
+        transition: scale 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .liquid-cursor.is-pressable .liquid-blob { scale: 1.7; }  /* swells over links and buttons */
+      .liquid-cursor.is-down .liquid-blob { scale: 0.75; }      /* squishes on press */
+    }
+
+    @media print {
+      .liquid-cursor { display: none !important; }
+    }

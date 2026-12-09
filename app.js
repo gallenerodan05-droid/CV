@@ -1,6 +1,6 @@
 (function () {
       'use strict';
-
+ 
       /* =========================================
          1. VIEW SWITCHER (FADE-IN, NO SCROLLING) & MOBILE MENU
       ========================================= */
@@ -10,22 +10,22 @@
       const viewPanels = document.querySelectorAll('.view-panel');
       const navLinks = document.querySelectorAll('.nav-links .nav-link');
       const validViews = new Set(Array.from(viewPanels).map((p) => p.dataset.view));
-
+ 
       function setDrawer(open) {
         mobileDrawer.classList.toggle('is-open', open);
         mobileMenuBtn.setAttribute('aria-expanded', String(open));
         mobileDrawer.setAttribute('aria-hidden', String(!open));
         document.body.style.overflow = open ? 'hidden' : '';
       }
-
+ 
       mobileMenuBtn.addEventListener('click', () => {
         const isOpen = mobileDrawer.classList.contains('is-open');
         setDrawer(!isOpen);
       });
-
+ 
       function switchView(viewId, updateHash = true) {
         const target = validViews.has(viewId) ? viewId : 'home';
-
+ 
         viewPanels.forEach((panel) => {
           const isMatch = panel.dataset.view === target;
           if (isMatch) {
@@ -37,28 +37,28 @@
             panel.classList.remove('is-active');
           }
         });
-
+ 
         navLinks.forEach((link) => {
           const linkTarget = (link.getAttribute('href') || '').replace('#', '') || 'home';
           link.classList.toggle('is-active', linkTarget === target);
         });
-
+ 
         mobileNavItems.forEach((item) => {
           const itemTarget = (item.getAttribute('href') || '').replace('#', '') || 'home';
           item.classList.toggle('is-active', itemTarget === target);
         });
-
+ 
         if (updateHash) {
           const nextHash = target === 'home' ? '#home' : `#${target}`;
           if (window.location.hash !== nextHash) {
             history.pushState(null, '', nextHash);
           }
         }
-
+ 
         setDrawer(false);
         window.scrollTo(0, 0);
       }
-
+ 
       document.addEventListener('click', (e) => {
         const trigger = e.target.closest('a[href^="#"], [data-go-view]');
         if (!trigger) return;
@@ -69,17 +69,17 @@
           switchView(viewId, true);
         }
       });
-
+ 
       window.addEventListener('hashchange', () => {
         const hashView = window.location.hash.replace('#', '');
         const viewId = hashView === 'top' || hashView === '' ? 'home' : hashView;
         switchView(viewId, false);
       });
-
+ 
       const initialHash = window.location.hash.replace('#', '');
       const initialView = initialHash === 'top' || initialHash === '' ? 'home' : initialHash;
       switchView(validViews.has(initialView) ? initialView : 'home', false);
-
+ 
       /* =========================================
          2. PROJECT CASE STUDY MODAL
       ========================================= */
@@ -118,12 +118,12 @@
             'Enabled instant visual identification of sequential scans and missing composite indexes across sample schemas with <120ms plan-tree rendering.'
         }
       };
-
+ 
       const modal = document.getElementById('caseStudyModal');
       const modalTitle = document.getElementById('modalTitle');
       const modalBody = document.getElementById('modalBody');
       const modalCloseBtn = document.getElementById('modalCloseBtn');
-
+ 
       function openCaseStudy(key) {
         const data = caseStudies[key];
         if (!data) return;
@@ -149,22 +149,22 @@
         document.body.style.overflow = 'hidden';
         modalCloseBtn.focus();
       }
-
+ 
       function closeCaseStudy() {
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
       }
-
+ 
       document.querySelectorAll('.open-case-study').forEach((btn) => {
         btn.addEventListener('click', () => openCaseStudy(btn.dataset.project));
       });
-
+ 
       modalCloseBtn.addEventListener('click', closeCaseStudy);
       modal.addEventListener('click', (e) => {
         if (e.target === modal) closeCaseStudy();
       });
-
+ 
       /* =========================================
          3. TACTILE PRECISION CALCULATOR
       ========================================= */
@@ -179,7 +179,7 @@
       const tapeListEl = document.getElementById('tapeList');
       const tapeEmptyEl = document.getElementById('tapeEmpty');
       const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-
+ 
       const state = {
         tokens: [],       // expression tokens like ['12', '+', '(', '3', '*', '4', ')']
         currentInput: '0',
@@ -189,9 +189,9 @@
         angleMode: 'DEG', // 'DEG' or 'RAD'
         history: []
       };
-
+ 
       const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
-
+ 
       function formatNumber(num) {
         if (!Number.isFinite(num)) return 'Error';
         if (Math.abs(num) < 1e-12) num = 0;
@@ -201,7 +201,7 @@
         const rounded = Math.round(num * 1e10) / 1e10;
         return String(rounded);
       }
-
+ 
       function buildExpressionString() {
         const parts = state.tokens.map((t) => opSymbols[t] || t);
         if (!state.justEvaluated && state.currentInput !== '' && !state.hasError) {
@@ -213,7 +213,7 @@
         }
         return parts.join(' ');
       }
-
+ 
       function renderDisplay() {
         if (state.hasError) {
           calcReadoutEl.textContent = 'Error';
@@ -226,7 +226,7 @@
           : '\u00A0';
         calcExpressionEl.textContent = expr;
       }
-
+ 
       function resetAll() {
         state.tokens = [];
         state.currentInput = '0';
@@ -234,7 +234,7 @@
         state.hasError = false;
         renderDisplay();
       }
-
+ 
       function inputDigit(digit) {
         if (state.hasError) resetAll();
         if (state.justEvaluated) {
@@ -255,7 +255,7 @@
         }
         renderDisplay();
       }
-
+ 
       function inputDecimal() {
         if (state.hasError) resetAll();
         if (state.justEvaluated) {
@@ -270,7 +270,7 @@
         }
         renderDisplay();
       }
-
+ 
       function inputNegate() {
         if (state.hasError) return;
         if (state.currentInput === '0') return;
@@ -281,7 +281,7 @@
         }
         renderDisplay();
       }
-
+ 
       function inputPercent() {
         if (state.hasError) return;
         const val = parseFloat(state.currentInput);
@@ -289,7 +289,7 @@
         state.currentInput = formatNumber(val / 100);
         renderDisplay();
       }
-
+ 
       function inputBackspace() {
         if (state.hasError) {
           resetAll();
@@ -306,11 +306,11 @@
         }
         renderDisplay();
       }
-
+ 
       function isOperator(tok) {
         return tok === '+' || tok === '-' || tok === '*' || tok === '/';
       }
-
+ 
       function inputOperator(op) {
         if (state.hasError) return;
         if (state.justEvaluated) {
@@ -334,7 +334,7 @@
         }
         renderDisplay();
       }
-
+ 
       function inputParen(paren) {
         if (state.hasError) resetAll();
         if (state.justEvaluated) {
@@ -367,7 +367,7 @@
         }
         renderDisplay();
       }
-
+ 
       function inputConstant(name) {
         if (state.hasError) resetAll();
         if (state.justEvaluated) {
@@ -379,17 +379,17 @@
         }
         renderDisplay();
       }
-
+ 
       function applyScientific(fn) {
         if (state.hasError) return;
         const val = parseFloat(state.currentInput);
         if (Number.isNaN(val)) return;
-
+ 
         const toRad = (deg) => (deg * Math.PI) / 180;
         const angleVal = state.angleMode === 'DEG' ? toRad(val) : val;
         let res;
         let label;
-
+ 
         switch (fn) {
           case 'sin':
             res = Math.sin(angleVal);
@@ -426,14 +426,14 @@
           default:
             return;
         }
-
+ 
         if (!Number.isFinite(res)) {
           state.hasError = true;
           state.tokens = [label];
           renderDisplay();
           return;
         }
-
+ 
         const formatted = formatNumber(res);
         if (state.tokens.length === 0) {
           addHistory(label, formatted);
@@ -445,13 +445,13 @@
         }
         renderDisplay();
       }
-
+ 
       // Safe Shunting-Yard / RPN evaluator (no eval)
       function evaluateTokens(rawTokens) {
         const precedence = { '+': 1, '-': 1, '*': 2, '/': 2 };
         const output = [];
         const ops = [];
-
+ 
         for (const tok of rawTokens) {
           if (!Number.isNaN(Number(tok))) {
             output.push(Number(tok));
@@ -477,7 +477,7 @@
           const top = ops.pop();
           if (top !== '(') output.push(top);
         }
-
+ 
         const stack = [];
         for (const item of output) {
           if (typeof item === 'number') {
@@ -497,34 +497,34 @@
         }
         return stack.length === 1 ? stack[0] : NaN;
       }
-
+ 
       function evaluate() {
         if (state.hasError) return;
         if (state.justEvaluated) return;
-
+ 
         const evalTokens = [...state.tokens];
         const last = evalTokens[evalTokens.length - 1];
         if (last !== ')') {
           evalTokens.push(state.currentInput);
         }
-
+ 
         // Auto-close any unclosed parentheses
         const openCount = evalTokens.filter((t) => t === '(').length;
         const closeCount = evalTokens.filter((t) => t === ')').length;
         for (let i = 0; i < openCount - closeCount; i++) {
           evalTokens.push(')');
         }
-
+ 
         const exprLabel = evalTokens.map((t) => opSymbols[t] || t).join(' ');
         const result = evaluateTokens(evalTokens);
-
+ 
         if (!Number.isFinite(result)) {
           state.hasError = true;
           state.tokens = evalTokens;
           renderDisplay();
           return;
         }
-
+ 
         const formatted = formatNumber(result);
         addHistory(exprLabel, formatted);
         state.tokens = [...evalTokens, '='];
@@ -532,13 +532,13 @@
         state.justEvaluated = true;
         renderDisplay();
       }
-
+ 
       function addHistory(expr, result) {
         state.history.unshift({ expr, result });
         if (state.history.length > 30) state.history.pop();
         renderHistory();
       }
-
+ 
       function renderHistory() {
         clearHistoryBtn.disabled = state.history.length === 0;
         if (state.history.length === 0) {
@@ -566,12 +566,12 @@
           tapeListEl.appendChild(btn);
         });
       }
-
+ 
       clearHistoryBtn.addEventListener('click', () => {
         state.history = [];
         renderHistory();
       });
-
+ 
       // Mode & Angle toggles
       function setSciMode(enabled) {
         state.scientific = enabled;
@@ -583,10 +583,10 @@
         modeSciBtn.setAttribute('aria-pressed', String(enabled));
         calcModeLabel.textContent = enabled ? `SCIENTIFIC · ${state.angleMode}` : 'STANDARD';
       }
-
+ 
       modeStandardBtn.addEventListener('click', () => setSciMode(false));
       modeSciBtn.addEventListener('click', () => setSciMode(true));
-
+ 
       angleToggleBtn.addEventListener('click', () => {
         state.angleMode = state.angleMode === 'DEG' ? 'RAD' : 'DEG';
         angleToggleBtn.textContent = state.angleMode;
@@ -594,7 +594,7 @@
           calcModeLabel.textContent = `SCIENTIFIC · ${state.angleMode}`;
         }
       });
-
+ 
       // Copy result button
       calcCopyBtn.addEventListener('click', async () => {
         const text = calcReadoutEl.textContent;
@@ -610,7 +610,7 @@
           calcCopyBtn.textContent = 'Copied';
         }
       });
-
+ 
       // Keypad clicks
       function handleCalcButton(btn) {
         const action = btn.dataset.action;
@@ -627,11 +627,11 @@
         else if (action === 'const') inputConstant(val);
         else if (action === 'sci') applyScientific(val);
       }
-
+ 
       document.querySelectorAll('.calc-key').forEach((btn) => {
         btn.addEventListener('click', () => handleCalcButton(btn));
       });
-
+ 
       // Keyboard support (global, except when typing in form inputs or modal open)
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && modal.classList.contains('is-open')) {
@@ -642,10 +642,10 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA' || modal.classList.contains('is-open')) {
           return;
         }
-
+ 
         let matched = true;
         let selectorKey = e.key;
-
+ 
         if (/^[0-9]$/.test(e.key)) {
           inputDigit(e.key);
         } else if (e.key === '.') {
@@ -668,7 +668,7 @@
         } else {
           matched = false;
         }
-
+ 
         if (matched) {
           const btn = document.querySelector(`.calc-key[data-key="${selectorKey}"]`);
           if (btn) {
@@ -677,7 +677,7 @@
           }
         }
       });
-
+ 
       /* =========================================
          4. ROCK PAPER SCISSORS
       ========================================= */
@@ -706,7 +706,7 @@
         scissors: 'paper'
       };
       const rpsScore = { player: 0, draw: 0, computer: 0, rounds: 0 };
-
+ 
       function playRpsMove(playerMove) {
         const computerMove = rpsMoves[Math.floor(Math.random() * rpsMoves.length)];
         const outcome = playerMove.name === computerMove.name
@@ -717,7 +717,7 @@
           draw: 'This round is a draw.',
           loss: 'The computer wins this round.'
         };
-
+ 
         rpsScore.rounds += 1;
         rpsScore[outcome === 'win' ? 'player' : outcome === 'loss' ? 'computer' : 'draw'] += 1;
         rpsPlayerGlyph.textContent = playerMove.glyph;
@@ -732,14 +732,14 @@
         rpsReset.disabled = false;
         rpsAnnouncement.textContent = `Round ${rpsScore.rounds}: You chose ${playerMove.label}; the computer chose ${computerMove.label}. ${outcomeCopy[outcome]}`;
       }
-
+ 
       rpsButtons.forEach((button) => {
         button.addEventListener('click', () => {
           const playerMove = rpsMoves.find((move) => move.name === button.dataset.rpsMove);
           if (playerMove) playRpsMove(playerMove);
         });
       });
-
+ 
       rpsReset.addEventListener('click', () => {
         const previousRounds = rpsScore.rounds;
         rpsScore.player = 0;
@@ -758,7 +758,7 @@
         rpsConsole.removeAttribute('data-result');
         rpsReset.disabled = true;
       });
-
+ 
       document.addEventListener('keydown', (e) => {
         const shortcutMoves = { r: 'rock', p: 'paper', s: 'scissors' };
         const target = e.target;
@@ -769,7 +769,7 @@
           || !document.querySelector('[data-view="interactive"]').classList.contains('is-active')) {
           return;
         }
-
+ 
         const moveName = shortcutMoves[e.key.toLowerCase()];
         const playerMove = rpsMoves.find((move) => move.name === moveName);
         if (playerMove) {
@@ -777,13 +777,13 @@
           playRpsMove(playerMove);
         }
       });
-
+ 
       /* =========================================
          5. CONTACT FORM & COPY EMAIL
       ========================================= */
       const copyEmailBtn = document.getElementById('copyEmailBtn');
       const emailText = document.getElementById('emailText').textContent.trim();
-
+ 
       copyEmailBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(emailText);
@@ -795,7 +795,7 @@
           copyEmailBtn.textContent = 'Copy Email';
         }, 1800);
       });
-
+ 
       const contactForm = document.getElementById('contactForm');
       const nameInput = document.getElementById('contactName');
       const emailInput = document.getElementById('contactEmail');
@@ -804,22 +804,22 @@
       const emailError = document.getElementById('emailError');
       const messageError = document.getElementById('messageError');
       const formSuccessBanner = document.getElementById('formSuccessBanner');
-
+ 
       function setFieldValidity(input, errorEl, isValid) {
         input.setAttribute('aria-invalid', String(!isValid));
         errorEl.classList.toggle('is-visible', !isValid);
       }
-
+ 
       contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const nameValid = nameInput.value.trim().length >= 2;
         const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
         const messageValid = messageInput.value.trim().length >= 10;
-
+ 
         setFieldValidity(nameInput, nameError, nameValid);
         setFieldValidity(emailInput, emailError, emailValid);
         setFieldValidity(messageInput, messageError, messageValid);
-
+ 
         if (nameValid && emailValid && messageValid) {
           formSuccessBanner.classList.add('is-visible');
           contactForm.reset();
@@ -827,7 +827,7 @@
           formSuccessBanner.classList.remove('is-visible');
         }
       });
-
+ 
       [nameInput, emailInput, messageInput].forEach((input) => {
         input.addEventListener('input', () => {
           if (input.getAttribute('aria-invalid') === 'true') {
@@ -835,16 +835,16 @@
           }
         });
       });
-
+ 
       renderDisplay();
-
+ 
       /* =========================================
          5. THEME TOGGLE, ROLE ROTATOR, PRINT & FILTERS
       ========================================= */
       const themeToggle = document.getElementById('themeToggle');
       const themeIconSun = document.getElementById('themeIconSun');
       const themeIconMoon = document.getElementById('themeIconMoon');
-
+ 
       function applyTheme(theme) {
         const isDark = theme === 'dark';
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -852,24 +852,24 @@
         themeIconMoon.style.display = isDark ? 'none' : 'block';
         themeToggle.setAttribute('aria-label', isDark ? 'Switch to warm paper light mode' : 'Switch to midnight ink dark mode');
       }
-
+ 
       const savedTheme = localStorage.getItem('cv-theme');
       if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         applyTheme('dark');
       } else {
         applyTheme('light');
       }
-
+ 
       themeToggle.addEventListener('click', () => {
         const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         applyTheme(nextTheme);
         localStorage.setItem('cv-theme', nextTheme);
       });
-
+ 
       // Print / Save CV
       const printCvBtn = document.getElementById('printCvBtn');
       printCvBtn.addEventListener('click', () => window.print());
-
+ 
       // Rotating Role Subtitle (respects prefers-reduced-motion)
       const roleRotator = document.getElementById('roleRotator');
       const roles = [
@@ -890,7 +890,7 @@
           }, 220);
         }, 3400);
       }
-
+ 
       // Project Category Filtering
       const filterPills = document.querySelectorAll('.filter-pill');
       const projectCards = document.querySelectorAll('.project-card');
@@ -908,7 +908,7 @@
           });
         });
       });
-
+ 
       /* =========================================
          6. SKILLS GRID CURSOR SPOTLIGHT
          Fine pointers only. Skipped for touch and prefers-reduced-motion.
@@ -916,17 +916,17 @@
       (function initSkillsSpotlight() {
         const grid = document.querySelector('.skills-grid');
         if (!grid) return;
-
+ 
         const cards = Array.from(grid.querySelectorAll('.skill-card'));
         const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
         const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
         const canSpotlight = () => !motionQuery.matches && finePointerQuery.matches;
-
+ 
         const target = { x: 0, y: 0 };
         const current = { x: 0, y: 0 };
         let active = false;
         let rafId = 0;
-
+ 
         // Write the pointer position into each card, relative to that card.
         function paint() {
           cards.forEach((card) => {
@@ -935,7 +935,7 @@
             card.style.setProperty('--spot-y', `${current.y - rect.top}px`);
           });
         }
-
+ 
         // Ease the glow toward the pointer so it feels soft, then stop.
         function tick() {
           rafId = 0;
@@ -952,11 +952,11 @@
           paint();
           rafId = requestAnimationFrame(tick);
         }
-
+ 
         function schedule() {
           if (!rafId) rafId = requestAnimationFrame(tick);
         }
-
+ 
         function start(e) {
           target.x = current.x = e.clientX;
           target.y = current.y = e.clientY;
@@ -964,7 +964,7 @@
           paint();
           grid.classList.add('is-spotlit');
         }
-
+ 
         function stop() {
           active = false;
           if (rafId) {
@@ -974,7 +974,7 @@
           // Position stays put, so the glow fades out in place.
           grid.classList.remove('is-spotlit');
         }
-
+ 
         grid.addEventListener('pointermove', (e) => {
           if (e.pointerType === 'touch' || !canSpotlight()) return;
           if (!active) start(e);
@@ -982,18 +982,18 @@
           target.y = e.clientY;
           schedule();
         });
-
+ 
         grid.addEventListener('pointerleave', stop);
         grid.addEventListener('pointercancel', stop);
-
+ 
         // Keep the glow under a stationary pointer while the page scrolls or resizes.
         window.addEventListener('scroll', () => { if (active) schedule(); }, { passive: true });
         window.addEventListener('resize', () => { if (active) schedule(); });
-
+ 
         // If reduced motion gets switched on mid-session, turn the effect off.
         motionQuery.addEventListener('change', () => { if (!canSpotlight()) stop(); });
       })();
-
+ 
       /* =========================================
          7. PROJECT SCREENSHOT TILT
          Fine pointers only. Skipped for touch and prefers-reduced-motion.
@@ -1003,19 +1003,19 @@
         const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
         const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
         const canTilt = () => !motionQuery.matches && finePointerQuery.matches;
-
+ 
         document.querySelectorAll('.project-media').forEach((media) => {
           const shot = media.querySelector('.project-shot');
           if (!shot) return;
           let rafId = 0;
           let last = null;
-
+ 
           function release() {
             media.classList.remove('is-tilting');
             media.style.setProperty('--tilt-x', '0deg');
             media.style.setProperty('--tilt-y', '0deg');
           }
-
+ 
           function apply() {
             rafId = 0;
             if (!last) return;
@@ -1028,13 +1028,13 @@
             media.style.setProperty('--tilt-x', `${((0.5 - y) * 2 * MAX_TILT).toFixed(2)}deg`);
             media.classList.add('is-tilting');
           }
-
+ 
           media.addEventListener('pointermove', (e) => {
             if (e.pointerType === 'touch' || !canTilt()) return;
             last = e;
             if (!rafId) rafId = requestAnimationFrame(apply);
           });
-
+ 
           const leave = () => {
             last = null;
             if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
@@ -1044,7 +1044,7 @@
           media.addEventListener('pointercancel', leave);
         });
       })();
-
+ 
       /* =========================================
          8. SCROLL REVEAL (blocks inside each view)
          Each block fades in whole as it scrolls into view. Blocks already on
@@ -1053,15 +1053,15 @@
       ========================================= */
       (function initScrollReveal() {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-
+ 
         const SELECTOR = [
           '.section-header', '.about-grid', '.skills-grid', '.edu-layout', '.project-filters',
           '.project-card', '.endorsements-block', '.calc-workbench', '.rps-feature',
           '.contact-grid', '.section-pager'
         ].join(',');
-
+ 
         document.documentElement.classList.add('js-reveal');
-
+ 
         const io = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
@@ -1069,7 +1069,7 @@
             io.unobserve(entry.target);
           });
         }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
-
+ 
         function arm(panel) {
           panel.querySelectorAll(SELECTOR).forEach((block) => {
             io.unobserve(block);
@@ -1079,7 +1079,7 @@
             io.observe(block);
           });
         }
-
+ 
         // Re-arm a view each time it becomes active.
         document.querySelectorAll('.view-panel').forEach((panel) => {
           new MutationObserver(() => {
@@ -1087,7 +1087,7 @@
           }).observe(panel, { attributes: true, attributeFilter: ['class'] });
           if (panel.classList.contains('is-active')) arm(panel);
         });
-
+ 
         // Never leave a focused control sitting in an invisible block.
         document.addEventListener('focusin', (e) => {
           const block = e.target.closest && e.target.closest('.reveal:not(.is-revealed)');
@@ -1097,7 +1097,7 @@
           }
         });
       })();
-
+ 
       /* =========================================
          9. STICKY NAV: SHRINK + FROSTED GLASS
          Compact after ~48px of scroll, back to full below ~16px (a gap, so it never flickers).
@@ -1105,7 +1105,7 @@
       (function initNavCompact() {
         const root = document.documentElement;
         let ticking = false;
-
+ 
         function update() {
           ticking = false;
           const y = window.scrollY;
@@ -1113,7 +1113,7 @@
           if (!compact && y > 48) root.classList.add('nav-compact');
           else if (compact && y < 16) root.classList.remove('nav-compact');
         }
-
+ 
         window.addEventListener('scroll', () => {
           if (!ticking) {
             ticking = true;
@@ -1122,4 +1122,108 @@
         }, { passive: true });
         update();
       })();
+ 
+      /* =========================================
+         10. LIQUID CURSOR
+         Gooey blob trail behind the real cursor. Fine pointers only.
+         Skipped for touch and prefers-reduced-motion.
+      ========================================= */
+      (function initLiquidCursor() {
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const canShow = () => !motionQuery.matches && finePointerQuery.matches;
+        if (!canShow()) return;
+ 
+        const COUNT = 7;       // blobs in the trail
+        const HEAD_SIZE = 22;  // px; the trail tapers from here
+ 
+        // Goo filter: blur the blobs together, then snap the alpha edge back to sharp.
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('width', '0');
+        svg.setAttribute('height', '0');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.position = 'absolute';
+        svg.innerHTML =
+          '<filter id="liquid-goo" color-interpolation-filters="sRGB">' +
+          '<feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur"/>' +
+          '<feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/>' +
+          '</filter>';
+ 
+        const layer = document.createElement('div');
+        layer.className = 'liquid-cursor';
+        layer.setAttribute('aria-hidden', 'true');
+ 
+        const blobs = [];
+        const points = [];
+        for (let i = 0; i < COUNT; i++) {
+          const blob = document.createElement('span');
+          blob.className = 'liquid-blob';
+          blob.style.setProperty('--d', `${(HEAD_SIZE - i * 2.2).toFixed(1)}px`);
+          layer.appendChild(blob);
+          blobs.push(blob);
+          points.push({ x: 0, y: 0 });
+        }
+        document.body.append(svg, layer);
+ 
+        const target = { x: 0, y: 0 };
+        let rafId = 0;
+        let shown = false;
+ 
+        // Each blob chases the one in front of it, so the trail stretches and snaps back like liquid.
+        function tick() {
+          rafId = 0;
+          let px = target.x;
+          let py = target.y;
+          let moving = false;
+          points.forEach((p, i) => {
+            const k = 0.42 - i * 0.045; // head is quickest, tail is lazy
+            const dx = px - p.x;
+            const dy = py - p.y;
+            p.x += dx * k;
+            p.y += dy * k;
+            if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) moving = true;
+            blobs[i].style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
+            px = p.x;
+            py = p.y;
+          });
+          if (moving) rafId = requestAnimationFrame(tick);
+        }
+ 
+        function show(x, y) {
+          points.forEach((p, i) => {
+            p.x = x;
+            p.y = y;
+            blobs[i].style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          });
+          shown = true;
+          layer.classList.add('is-visible');
+        }
+ 
+        function hide() {
+          shown = false;
+          layer.classList.remove('is-visible', 'is-pressable', 'is-down');
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
+ 
+        document.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch' || !canShow()) return;
+          target.x = e.clientX;
+          target.y = e.clientY;
+          if (!shown) show(target.x, target.y);
+          const pressable = e.target.closest && e.target.closest('a, button, input, textarea, select, summary, label, [role="button"]');
+          layer.classList.toggle('is-pressable', Boolean(pressable));
+          if (!rafId) rafId = requestAnimationFrame(tick);
+        });
+ 
+        document.addEventListener('pointerdown', () => layer.classList.add('is-down'));
+        document.addEventListener('pointerup', () => layer.classList.remove('is-down'));
+        document.documentElement.addEventListener('mouseleave', hide);
+        window.addEventListener('blur', hide);
+        motionQuery.addEventListener('change', () => { if (!canShow()) hide(); });
+      })();
     })();
+ 
