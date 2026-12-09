@@ -2432,3 +2432,178 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
+
+    /* ===========================
+       02 / SKILLS — CURSOR SPOTLIGHT
+       One soft glow follows the pointer across the whole grid. Each card
+       paints the same glow from its own offset (--spot-x / --spot-y), so
+       surfaces and borders light together, even across the gaps.
+       Fine pointers only; off for touch and reduced motion.
+    =========================== */
+    .skills-grid {
+      --spot-size: 300px;
+      --spot-surface: 11%;
+      --spot-edge: 70%;
+    }
+
+    [data-theme="dark"] .skills-grid {
+      --spot-surface: 16%;
+      --spot-edge: 80%;
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .skill-card {
+        position: relative;
+        isolation: isolate;
+        --spot-x: -999px;
+        --spot-y: -999px;
+      }
+
+      .skill-card::before,
+      .skill-card::after {
+        content: '';
+        position: absolute;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 420ms ease;
+      }
+
+      /* Surface glow: sits under the card content, so text contrast is untouched */
+      .skill-card::before {
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: radial-gradient(
+          var(--spot-size) circle at var(--spot-x) var(--spot-y),
+          color-mix(in srgb, var(--accent) var(--spot-surface), transparent),
+          transparent 70%
+        );
+      }
+
+      /* Border glow: the same gradient, masked down to the 1px border ring */
+      .skill-card::after {
+        inset: -1px;
+        padding: 1px;
+        border-radius: var(--radius-md);
+        background: radial-gradient(
+          calc(var(--spot-size) * 0.85) circle at calc(var(--spot-x) + 1px) calc(var(--spot-y) + 1px),
+          color-mix(in srgb, var(--accent) var(--spot-edge), transparent),
+          transparent 70%
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+      }
+
+      .skills-grid.is-spotlit .skill-card::before,
+      .skills-grid.is-spotlit .skill-card::after {
+        opacity: 1;
+      }
+    }
+
+    /* ===========================
+       04 / PROJECTS — SCREENSHOT TILT
+       The image tips a few degrees toward the pointer and lifts slightly.
+       Text, buttons and layout never move. Fine pointers only.
+       JS sets --tilt-x / --tilt-y on .project-media (see app.js, section 7).
+    =========================== */
+    .projects-list {
+      --tilt-return: 650ms;   /* how long the image takes to settle flat */
+      --tilt-lift: 14px;
+    }
+
+    .project-media {
+      position: relative;     /* lets JS read the image's untransformed box */
+    }
+
+    .project-media.is-tilting {
+      --tilt-z: var(--tilt-lift);
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .project-shot,
+      .project-card:hover .project-shot {
+        transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(var(--tilt-z, 0px));
+        transition: transform var(--tilt-return) cubic-bezier(0.22, 1, 0.36, 1), box-shadow var(--tilt-return) ease;
+      }
+
+      .project-media.is-tilting .project-shot {
+        transition-duration: 120ms;
+        box-shadow: 0 18px 28px -14px rgba(20, 20, 19, 0.35);
+      }
+    }
+
+    /* Flat on touch and reduced motion (also drops the old hover scale there) */
+    @media (hover: none), (prefers-reduced-motion: reduce) {
+      .project-card:hover .project-shot {
+        transform: none;
+      }
+    }
+
+    /* ===========================
+       SCROLL REVEAL
+       Each block fades in as one piece, no stagger. Only blocks that start
+       below the fold are hidden; JS adds .js-reveal (never on reduced motion).
+    =========================== */
+    html.js-reveal .reveal {
+      opacity: 0;
+      transition: opacity 600ms ease;
+    }
+
+    html.js-reveal .reveal.is-revealed {
+      opacity: 1;
+    }
+
+    @media print {
+      .reveal {
+        opacity: 1 !important;
+        transition: none !important;
+      }
+    }
+
+    /* ===========================
+       STICKY NAV — SHRINK + FROSTED GLASS
+       html.nav-compact is toggled by app.js after a little scrolling.
+       The bar gets shorter, but a matching margin keeps the page flow the
+       same height, so content never jumps.
+    =========================== */
+    :root {
+      --nav-h: var(--header-h);
+    }
+
+    html.nav-compact {
+      --nav-h: 54px;
+    }
+
+    .site-header {
+      height: var(--nav-h);
+      margin-bottom: calc(var(--header-h) - var(--nav-h));
+      transition:
+        height var(--transition-smooth),
+        margin-bottom var(--transition-smooth),
+        background-color var(--transition-smooth),
+        box-shadow var(--transition-smooth),
+        backdrop-filter var(--transition-smooth),
+        -webkit-backdrop-filter var(--transition-smooth);
+    }
+
+    html.nav-compact .site-header {
+      background: color-mix(in srgb, var(--bg-canvas) 72%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      box-shadow: 0 8px 24px -16px rgba(20, 20, 19, 0.35);
+    }
+
+    .brand-mark {
+      transition: width var(--transition-smooth), height var(--transition-smooth);
+    }
+
+    html.nav-compact .brand-mark {
+      width: 24px;
+      height: 24px;
+    }
+
+    .mobile-drawer {
+      inset: var(--nav-h) 0 0 0;
+    }

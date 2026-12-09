@@ -908,4 +908,218 @@
           });
         });
       });
+
+      /* =========================================
+         6. SKILLS GRID CURSOR SPOTLIGHT
+         Fine pointers only. Skipped for touch and prefers-reduced-motion.
+      ========================================= */
+      (function initSkillsSpotlight() {
+        const grid = document.querySelector('.skills-grid');
+        if (!grid) return;
+
+        const cards = Array.from(grid.querySelectorAll('.skill-card'));
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const canSpotlight = () => !motionQuery.matches && finePointerQuery.matches;
+
+        const target = { x: 0, y: 0 };
+        const current = { x: 0, y: 0 };
+        let active = false;
+        let rafId = 0;
+
+        // Write the pointer position into each card, relative to that card.
+        function paint() {
+          cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--spot-x', `${current.x - rect.left}px`);
+            card.style.setProperty('--spot-y', `${current.y - rect.top}px`);
+          });
+        }
+
+        // Ease the glow toward the pointer so it feels soft, then stop.
+        function tick() {
+          rafId = 0;
+          const dx = target.x - current.x;
+          const dy = target.y - current.y;
+          if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) {
+            current.x = target.x;
+            current.y = target.y;
+            paint();
+            return;
+          }
+          current.x += dx * 0.22;
+          current.y += dy * 0.22;
+          paint();
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function schedule() {
+          if (!rafId) rafId = requestAnimationFrame(tick);
+        }
+
+        function start(e) {
+          target.x = current.x = e.clientX;
+          target.y = current.y = e.clientY;
+          active = true;
+          paint();
+          grid.classList.add('is-spotlit');
+        }
+
+        function stop() {
+          active = false;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          // Position stays put, so the glow fades out in place.
+          grid.classList.remove('is-spotlit');
+        }
+
+        grid.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch' || !canSpotlight()) return;
+          if (!active) start(e);
+          target.x = e.clientX;
+          target.y = e.clientY;
+          schedule();
+        });
+
+        grid.addEventListener('pointerleave', stop);
+        grid.addEventListener('pointercancel', stop);
+
+        // Keep the glow under a stationary pointer while the page scrolls or resizes.
+        window.addEventListener('scroll', () => { if (active) schedule(); }, { passive: true });
+        window.addEventListener('resize', () => { if (active) schedule(); });
+
+        // If reduced motion gets switched on mid-session, turn the effect off.
+        motionQuery.addEventListener('change', () => { if (!canSpotlight()) stop(); });
+      })();
+
+      /* =========================================
+         7. PROJECT SCREENSHOT TILT
+         Fine pointers only. Skipped for touch and prefers-reduced-motion.
+      ========================================= */
+      (function initProjectTilt() {
+        const MAX_TILT = 6; // degrees, toward the pointer
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const canTilt = () => !motionQuery.matches && finePointerQuery.matches;
+
+        document.querySelectorAll('.project-media').forEach((media) => {
+          const shot = media.querySelector('.project-shot');
+          if (!shot) return;
+          let rafId = 0;
+          let last = null;
+
+          function release() {
+            media.classList.remove('is-tilting');
+            media.style.setProperty('--tilt-x', '0deg');
+            media.style.setProperty('--tilt-y', '0deg');
+          }
+
+          function apply() {
+            rafId = 0;
+            if (!last) return;
+            // Hit-test against the image's flat (untransformed) box so its edges never flicker.
+            const box = media.getBoundingClientRect();
+            const x = (last.clientX - (box.left + media.clientLeft + shot.offsetLeft)) / shot.offsetWidth;
+            const y = (last.clientY - (box.top + media.clientTop + shot.offsetTop)) / shot.offsetHeight;
+            if (x < 0 || x > 1 || y < 0 || y > 1) { release(); return; }
+            media.style.setProperty('--tilt-y', `${((x - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+            media.style.setProperty('--tilt-x', `${((0.5 - y) * 2 * MAX_TILT).toFixed(2)}deg`);
+            media.classList.add('is-tilting');
+          }
+
+          media.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch' || !canTilt()) return;
+            last = e;
+            if (!rafId) rafId = requestAnimationFrame(apply);
+          });
+
+          const leave = () => {
+            last = null;
+            if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            release();
+          };
+          media.addEventListener('pointerleave', leave);
+          media.addEventListener('pointercancel', leave);
+        });
+      })();
+
+      /* =========================================
+         8. SCROLL REVEAL (blocks inside each view)
+         Each block fades in whole as it scrolls into view. Blocks already on
+         screen when a view opens are left alone (the view's own fade covers them).
+         Skipped entirely for prefers-reduced-motion.
+      ========================================= */
+      (function initScrollReveal() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+
+        const SELECTOR = [
+          '.section-header', '.about-grid', '.skills-grid', '.edu-layout', '.project-filters',
+          '.project-card', '.endorsements-block', '.calc-workbench', '.rps-feature',
+          '.contact-grid', '.section-pager'
+        ].join(',');
+
+        document.documentElement.classList.add('js-reveal');
+
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-revealed');
+            io.unobserve(entry.target);
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+
+        function arm(panel) {
+          panel.querySelectorAll(SELECTOR).forEach((block) => {
+            io.unobserve(block);
+            block.classList.remove('reveal', 'is-revealed');
+            if (block.getBoundingClientRect().top < window.innerHeight * 0.94) return;
+            block.classList.add('reveal');
+            io.observe(block);
+          });
+        }
+
+        // Re-arm a view each time it becomes active.
+        document.querySelectorAll('.view-panel').forEach((panel) => {
+          new MutationObserver(() => {
+            if (panel.classList.contains('is-active')) arm(panel);
+          }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+          if (panel.classList.contains('is-active')) arm(panel);
+        });
+
+        // Never leave a focused control sitting in an invisible block.
+        document.addEventListener('focusin', (e) => {
+          const block = e.target.closest && e.target.closest('.reveal:not(.is-revealed)');
+          if (block) {
+            block.classList.add('is-revealed');
+            io.unobserve(block);
+          }
+        });
+      })();
+
+      /* =========================================
+         9. STICKY NAV: SHRINK + FROSTED GLASS
+         Compact after ~48px of scroll, back to full below ~16px (a gap, so it never flickers).
+      ========================================= */
+      (function initNavCompact() {
+        const root = document.documentElement;
+        let ticking = false;
+
+        function update() {
+          ticking = false;
+          const y = window.scrollY;
+          const compact = root.classList.contains('nav-compact');
+          if (!compact && y > 48) root.classList.add('nav-compact');
+          else if (compact && y < 16) root.classList.remove('nav-compact');
+        }
+
+        window.addEventListener('scroll', () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+          }
+        }, { passive: true });
+        update();
+      })();
     })();
