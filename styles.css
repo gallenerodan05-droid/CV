@@ -1668,6 +1668,224 @@
       }
     }
 
+    .rps-feature {
+      --rps-glow-teal: #78bdb2;
+      --rps-glow-lavender: #a59bc4;
+      --rps-glow-amber: #c6a674;
+      --rps-glow-coral: #cc897d;
+    }
+
+    .rps-console {
+      position: relative;
+      isolation: isolate;
+      animation: rps-console-edge 36s ease-in-out infinite;
+    }
+
+    .rps-display {
+      isolation: isolate;
+    }
+
+    .rps-display::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(ellipse at 50% 0, currentColor, transparent 68%);
+      color: var(--rps-glow-teal);
+      content: "";
+      opacity: 0.13;
+      pointer-events: none;
+      animation: rps-screen-glow 36s ease-in-out infinite;
+    }
+
+    .rps-display > .rps-move,
+    .rps-display > .rps-versus {
+      position: relative;
+      z-index: 1;
+    }
+
+    .rps-verdict {
+      z-index: 1;
+      text-shadow: 0 0 12px color-mix(in srgb, var(--rps-glow-teal) 32%, transparent);
+      animation: rps-label-glow 36s ease-in-out infinite;
+    }
+
+    .rps-console[data-result="win"] .rps-verdict {
+      text-shadow: 0 0 12px rgba(120, 214, 169, 0.24);
+      animation: none;
+    }
+
+    .rps-console[data-result="draw"] .rps-verdict {
+      text-shadow: 0 0 12px rgba(244, 194, 120, 0.22);
+      animation: none;
+    }
+
+    .rps-console[data-result="loss"] .rps-verdict {
+      text-shadow: 0 0 12px rgba(242, 138, 120, 0.22);
+      animation: none;
+    }
+
+    .rps-model-badge,
+    .rps-round-label > span,
+    .rps-move-caption,
+    .rps-move-name,
+    .rps-button-glyph {
+      animation: rps-label-glow 36s ease-in-out infinite;
+    }
+
+    .rps-model-badge > span {
+      animation: rps-indicator-glow 36s ease-in-out infinite;
+    }
+
+    .rps-move-button {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .rps-move-button::before {
+      position: absolute;
+      z-index: 0;
+      inset: -2px;
+      border-radius: calc(var(--radius-sm) + 2px);
+      padding: 2px;
+      background: linear-gradient(
+        110deg,
+        var(--rps-glow-coral),
+        var(--rps-glow-amber),
+        var(--rps-glow-teal),
+        var(--rps-glow-lavender),
+        var(--rps-glow-coral)
+      );
+      background-size: 220% 220%;
+      background-position: 0 50%;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      content: "";
+      filter: blur(8px);
+      opacity: 0.48;
+      pointer-events: none;
+      animation: rps-button-gradient 28s ease-in-out infinite;
+    }
+
+    .rps-move-button > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .rps-move-button:nth-child(2)::before {
+      animation-delay: -9s;
+    }
+
+    .rps-move-button:nth-child(3)::before {
+      animation-delay: -18s;
+    }
+
+    .rps-move-button:hover::before {
+      opacity: 0.68;
+      animation-play-state: paused;
+    }
+
+    .rps-move-button:focus-visible::before,
+    .rps-move-button:active::before {
+      animation-play-state: paused;
+    }
+
+    .rps-move-button:active::before {
+      opacity: 0.28;
+    }
+
+    .rps-move-button:disabled::before {
+      animation: none;
+      opacity: 0.14;
+    }
+
+    .rps-move-glyph {
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .rps-console[data-result="win"] #rpsPlayerGlyph,
+    .rps-console[data-result="loss"] #rpsComputerGlyph {
+      transform: translateY(-2px) scale(1.035);
+    }
+
+    .rps-console[data-result="draw"] .rps-move-glyph {
+      transform: translateY(-1px);
+    }
+
+    @keyframes rps-console-edge {
+      0%, 100% {
+        border-color: color-mix(in srgb, var(--rps-glow-teal) 38%, #2F2D29);
+        box-shadow: 0 20px 44px -18px rgba(20, 20, 19, 0.35), 0 0 18px -12px color-mix(in srgb, var(--rps-glow-teal) 56%, transparent);
+      }
+      25% {
+        border-color: color-mix(in srgb, var(--rps-glow-lavender) 38%, #2F2D29);
+        box-shadow: 0 20px 44px -18px rgba(20, 20, 19, 0.35), 0 0 18px -12px color-mix(in srgb, var(--rps-glow-lavender) 56%, transparent);
+      }
+      50% {
+        border-color: color-mix(in srgb, var(--rps-glow-amber) 38%, #2F2D29);
+        box-shadow: 0 20px 44px -18px rgba(20, 20, 19, 0.35), 0 0 18px -12px color-mix(in srgb, var(--rps-glow-amber) 56%, transparent);
+      }
+      75% {
+        border-color: color-mix(in srgb, var(--rps-glow-coral) 38%, #2F2D29);
+        box-shadow: 0 20px 44px -18px rgba(20, 20, 19, 0.35), 0 0 18px -12px color-mix(in srgb, var(--rps-glow-coral) 56%, transparent);
+      }
+    }
+
+    @keyframes rps-screen-glow {
+      0%, 100% { color: var(--rps-glow-teal); }
+      25% { color: var(--rps-glow-lavender); }
+      50% { color: var(--rps-glow-amber); }
+      75% { color: var(--rps-glow-coral); }
+    }
+
+    @keyframes rps-label-glow {
+      0%, 100% { text-shadow: 0 0 10px color-mix(in srgb, var(--rps-glow-teal) 24%, transparent); }
+      25% { text-shadow: 0 0 10px color-mix(in srgb, var(--rps-glow-lavender) 24%, transparent); }
+      50% { text-shadow: 0 0 10px color-mix(in srgb, var(--rps-glow-amber) 24%, transparent); }
+      75% { text-shadow: 0 0 10px color-mix(in srgb, var(--rps-glow-coral) 24%, transparent); }
+    }
+
+    @keyframes rps-indicator-glow {
+      0%, 100% {
+        background: var(--rps-glow-teal);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--rps-glow-teal) 55%, transparent);
+      }
+      25% {
+        background: var(--rps-glow-lavender);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--rps-glow-lavender) 55%, transparent);
+      }
+      50% {
+        background: var(--rps-glow-amber);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--rps-glow-amber) 55%, transparent);
+      }
+      75% {
+        background: var(--rps-glow-coral);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--rps-glow-coral) 55%, transparent);
+      }
+    }
+
+    @keyframes rps-button-gradient {
+      0%, 100% { background-position: 0 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rps-console,
+      .rps-display::before,
+      .rps-verdict,
+      .rps-model-badge,
+      .rps-round-label > span,
+      .rps-move-caption,
+      .rps-move-name,
+      .rps-button-glyph,
+      .rps-model-badge > span,
+      .rps-move-button::before {
+        animation: none;
+      }
+    }
+
     /* ===========================
        06 / CONTACT & FOOTER
     =========================== */
