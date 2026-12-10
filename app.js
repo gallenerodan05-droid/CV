@@ -1225,5 +1225,197 @@
         window.addEventListener('blur', hide);
         motionQuery.addEventListener('change', () => { if (!canShow()) hide(); });
       })();
+ 
+      /* =========================================
+         11. LIVING BACKGROUND: TELEMETRY FIELD
+         Drifting signal traces, travelling pulses and grid pings on a canvas,
+         over two CSS ambient glows. Capped at ~30fps, paused when the tab is
+         hidden, single static frame for reduced motion / data-saver.
+      ========================================= */
+      (function initBackgroundField() {
+        const root = document.documentElement;
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const smallQuery = window.matchMedia('(max-width: 768px)');
+        const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+ 
+        const field = document.createElement('div');
+        field.className = 'bg-field';
+        field.setAttribute('aria-hidden', 'true');
+        field.innerHTML = '<div class="bg-glow bg-glow--warm"></div><div class="bg-glow bg-glow--cool"></div><canvas class="bg-canvas"></canvas>';
+        document.body.prepend(field);
+        root.classList.add('has-bg-field');
+ 
+        const canvas = field.querySelector('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+ 
+        const GRID = 48;
+        // Each trace: baseline (fraction of height), amplitude, two wavelengths, two drift speeds, phase.
+        const TRACES = [
+          { y: 0.16, amp: 12, k: [0.0060, 0.0150], sp: [0.30, -0.45], ph: 0.0, accent: false, a: 0.10 },
+          { y: 0.33, amp: 20, k: [0.0042, 0.0110], sp: [-0.28, 0.50], ph: 1.7, accent: true, a: 0.15, pulse: 64 },
+          { y: 0.52, amp: 16, k: [0.0050, 0.0130], sp: [0.34, -0.26], ph: 3.1, accent: false, a: 0.10 },
+          { y: 0.71, amp: 24, k: [0.0036, 0.0090], sp: [-0.20, 0.42], ph: 4.6, accent: true, a: 0.14, pulse: 48 },
+          { y: 0.88, amp: 14, k: [0.0055, 0.0140], sp: [0.26, -0.34], ph: 2.2, accent: false, a: 0.09 }
+        ];
+ 
+        let w = 0, h = 0;
+        let accent = [217, 78, 40];
+        let ink = [110, 107, 98];
+        let dark = false;
+        const pings = [];
+        let nextPing = 0.4;
+        let t = 0;
+        let last = 0;
+        let rafId = 0;
+        let isStatic = false;
+ 
+        function readColors() {
+          const cs = getComputedStyle(root);
+          const rgb = (name, fallback) => {
+            const v = cs.getPropertyValue(name).trim();
+            const out = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16));
+            return out.some(Number.isNaN) ? fallback : out;
+          };
+          accent = rgb('--accent', accent);
+          ink = rgb('--ink-muted', ink);
+          dark = root.getAttribute('data-theme') === 'dark';
+        }
+ 
+        const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a.toFixed(3)})`;
+        const yAt = (tr, x, time) =>
+          tr.y * h + tr.amp * (0.65 * Math.sin(x * tr.k[0] + time * tr.sp[0] + tr.ph) +
+                               0.35 * Math.sin(x * tr.k[1] + time * tr.sp[1] + tr.ph * 1.3));
+ 
+        function draw(time) {
+          const small = smallQuery.matches;
+          const boost = dark ? 1.6 : 1;
+          const step = small ? 8 : 5;
+          const traces = small ? [TRACES[1], TRACES[2], TRACES[3]] : TRACES;
+          ctx.clearRect(0, 0, w, h);
+          ctx.lineWidth = 1;
+          ctx.lineJoin = 'round';
+ 
+          traces.forEach((tr, idx) => {
+            ctx.strokeStyle = rgba(tr.accent ? accent : ink, tr.a * boost);
+            ctx.beginPath();
+            for (let x = -step; x <= w + step; x += step) {
+              const y = yAt(tr, x, time);
+              if (x < 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+ 
+            // A pulse rides the trace: soft halo, bright core, short fading tail.
+            if (tr.pulse) {
+              const span = w + 240;
+              const px = ((time * tr.pulse + idx * 310) % span) - 120;
+              for (let i = 6; i >= 1; i--) {
+                const x0 = px - i * 9, x1 = px - (i - 1) * 9;
+                ctx.strokeStyle = rgba(accent, (0.34 - i * 0.045) * boost);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x0, yAt(tr, x0, time));
+                ctx.lineTo(x1, yAt(tr, x1, time));
+                ctx.stroke();
+              }
+              ctx.lineWidth = 1;
+              const py = yAt(tr, px, time);
+              const halo = ctx.createRadialGradient(px, py, 0, px, py, 16);
+              halo.addColorStop(0, rgba(accent, 0.35 * boost));
+              halo.addColorStop(1, rgba(accent, 0));
+              ctx.fillStyle = halo;
+              ctx.fillRect(px - 16, py - 16, 32, 32);
+              ctx.fillStyle = rgba(accent, 0.7);
+              ctx.beginPath();
+              ctx.arc(px, py, 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+ 
+          // Grid pings: a ring spreads from a grid intersection, like a heartbeat in a cluster.
+          if (!isStatic && time >= nextPing) {
+            const cols = Math.max(2, Math.floor(w / GRID));
+            const rows = Math.max(2, Math.floor(h / GRID));
+            pings.push({
+              x: (1 + Math.floor(Math.random() * (cols - 1))) * GRID + 0.5,
+              y: (1 + Math.floor(Math.random() * (rows - 1))) * GRID + 0.5,
+              t0: time
+            });
+            if (pings.length > 5) pings.shift();
+            nextPing = time + (small ? 3.2 : 2.2) + Math.random();
+          }
+          for (let i = pings.length - 1; i >= 0; i--) {
+            const p = pings[i];
+            const prog = (time - p.t0) / 3.6;
+            if (prog >= 1) { pings.splice(i, 1); continue; }
+            const eased = 1 - Math.pow(1 - prog, 3);
+            ctx.strokeStyle = rgba(accent, (1 - prog) * 0.28 * boost);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, eased * 170, 0, Math.PI * 2);
+            ctx.stroke();
+            if (prog < 0.33) {
+              ctx.fillStyle = rgba(accent, (1 - prog * 3) * 0.5 * boost);
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+ 
+        function frame(now) {
+          rafId = requestAnimationFrame(frame);
+          const dt = now - last;
+          if (dt < 33) return;                     // ~30fps cap
+          last = now;
+          t += Math.min(dt, 100) / 1000;           // no jump after a pause
+          draw(t);
+        }
+ 
+        function start() {
+          if (rafId || isStatic || document.hidden) return;
+          last = performance.now();
+          rafId = requestAnimationFrame(frame);
+        }
+ 
+        function stop() {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        }
+ 
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (!rafId) draw(isStatic ? 6 : t);
+        }
+ 
+        function applyMotionPreference() {
+          isStatic = motionQuery.matches || saveData;
+          field.classList.toggle('is-static', isStatic);
+          stop();
+          pings.length = 0;
+          if (isStatic) draw(6); else start();      // one calm frame, or the live loop
+        }
+ 
+        let resizeTimer = 0;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(resize, 150);
+        });
+        document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+        motionQuery.addEventListener('change', applyMotionPreference);
+ 
+        // Re-read colors when the theme toggle flips.
+        new MutationObserver(() => {
+          readColors();
+          if (!rafId) draw(isStatic ? 6 : t);
+        }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+ 
+        readColors();
+        resize();
+        applyMotionPreference();
+      })();
     })();
  
