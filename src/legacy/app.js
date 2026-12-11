@@ -1,5 +1,10 @@
 (function () {
       'use strict';
+
+      // Public assets are copied to the build root by Vite. Using its base URL
+      // keeps modal images working on both a custom domain and a GitHub Pages
+      // project path (for example, /CV/).
+      const assetUrl = (filename) => `${import.meta.env.BASE_URL}assets/${filename}`;
  
       /* =========================================
          1. VIEW SWITCHER (FADE-IN, NO SCROLLING) & MOBILE MENU
@@ -88,7 +93,7 @@
       const caseStudies = {
         pulse: {
           title: 'PulseBoard — Distributed Health & Latency Monitor',
-          image: './assets/project-pulse.png',
+          image: assetUrl('project-pulse.png'),
           role: 'Lead Full-Stack Engineer · 2025',
           problem:
             'Engineering teams running 20+ Go and Node microservices lacked lightweight real-time visibility into p95/p99 tail-latency regressions during deployments without paying for heavy enterprise APM agents.',
@@ -99,7 +104,7 @@
         },
         ledger: {
           title: 'LedgerFlow — Double-Entry Expense & Reconciliation',
-          image: './assets/project-ledger.png',
+          image: assetUrl('project-ledger.png'),
           role: 'Creator & Architect · 2024',
           problem:
             'Independent contractors frequently lose hours reconciling multi-bank CSV exports against tax categories, often introducing silent rounding or duplicate-entry bugs in spreadsheets.',
@@ -110,7 +115,7 @@
         },
         query: {
           title: 'QueryForge — SQL Playground & Schema Visualizer',
-          image: './assets/project-query.png',
+          image: assetUrl('project-query.png'),
           role: 'Full-Stack Developer · 2024',
           problem:
             'Debugging complex multi-join queries and reading raw EXPLAIN ANALYZE output slows down backend onboarding and query optimization reviews.',
@@ -1431,4 +1436,3 @@
         applyMotionPreference();
       })();
     })();
- 
