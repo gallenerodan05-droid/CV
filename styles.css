@@ -2744,3 +2744,53 @@
       .bg-field { display: none !important; }
     }
  
+    /* ===========================
+       3D LAYER (WebGL) — src/three/
+       A transparent canvas fixed behind all content. It never takes input.
+       Palette: the 3D shaders read these variables, so they follow the
+       site's colours and the light/dark toggle.
+       html.bg3d-active is set by src/three/support.js when WebGL2 works;
+       otherwise the 2D "telemetry field" above stays as the fallback.
+    =========================== */
+    :root {
+      --bg3d-base: var(--bg-canvas);
+      --bg3d-1: var(--accent);
+      --bg3d-2: var(--status-green);
+      --bg3d-3: #A9823F;          /* warm brass, between accent and ink */
+      --bg3d-strength: 0.6;       /* lighter touch on paper */
+    }
+
+    [data-theme="dark"] {
+      --bg3d-3: #C6A674;
+      --bg3d-strength: 0.7;
+    }
+
+    .bg3d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;                /* same layer as .bg-field, painted after it */
+      display: block;
+      pointer-events: none;       /* never blocks clicks, taps, selection or scrolling */
+      opacity: 0;
+      transition: opacity 1200ms ease;
+    }
+
+    .bg3d-canvas.is-ready {
+      opacity: 1;
+    }
+
+    /* The paper grid stays; the 2D glows and traces step aside for the 3D layer */
+    html.bg3d-active .bg-glow,
+    html.bg3d-active .bg-canvas {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg3d-canvas { transition: none; }
+    }
+
+    @media print {
+      .bg3d-canvas { display: none !important; }
+    }

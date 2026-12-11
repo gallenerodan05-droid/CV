@@ -57,6 +57,8 @@
  
         setDrawer(false);
         window.scrollTo(0, 0);
+        // Tell the 3D layer (src/animation/scroll.js) which view is showing.
+        document.dispatchEvent(new CustomEvent('cv:viewchange', { detail: { view: target } }));
       }
  
       document.addEventListener('click', (e) => {
@@ -1269,7 +1271,10 @@
         let last = 0;
         let rafId = 0;
         let isStatic = false;
- 
+        // While the WebGL layer runs (html.bg3d-active), this 2D canvas stays idle
+        // and is hidden by CSS. If WebGL fails later, 'cv:bg3d-fallback' wakes it up.
+        let suspended = root.classList.contains('bg3d-active');
+
         function readColors() {
           const cs = getComputedStyle(root);
           const rgb = (name, fallback) => {
@@ -1372,7 +1377,7 @@
         }
  
         function start() {
-          if (rafId || isStatic || document.hidden) return;
+          if (rafId || isStatic || suspended || document.hidden) return;
           last = performance.now();
           rafId = requestAnimationFrame(frame);
         }
@@ -1388,16 +1393,24 @@
           canvas.width = Math.round(w * dpr);
           canvas.height = Math.round(h * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          if (!rafId) draw(isStatic ? 6 : t);
+          if (!rafId && !suspended) draw(isStatic ? 6 : t);
         }
- 
+
         function applyMotionPreference() {
           isStatic = motionQuery.matches || saveData;
           field.classList.toggle('is-static', isStatic);
           stop();
           pings.length = 0;
+          if (suspended) return;
           if (isStatic) draw(6); else start();      // one calm frame, or the live loop
         }
+
+        document.addEventListener('cv:bg3d-fallback', () => {
+          suspended = false;
+          readColors();
+          resize();
+          applyMotionPreference();
+        });
  
         let resizeTimer = 0;
         window.addEventListener('resize', () => {
@@ -1410,7 +1423,7 @@
         // Re-read colors when the theme toggle flips.
         new MutationObserver(() => {
           readColors();
-          if (!rafId) draw(isStatic ? 6 : t);
+          if (!rafId && !suspended) draw(isStatic ? 6 : t);
         }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
  
         readColors();
